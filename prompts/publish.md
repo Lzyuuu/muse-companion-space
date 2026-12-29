@@ -22,3 +22,6 @@
 ## 2026-12-29 纠正（现行，覆盖上文冲突处）
 - 顶部圆形头像排只放角色（Yuki/小烟/楚曦/青岚/雪妮），「我」不在头像排、不与角色并列；动态/主页/设置三页头像排都只角色。我的主页只经底栏「我的」进入，改名、相册头像与单张定妆照收进「编辑资料」二级菜单；在角色主页点底栏「我的」回我的主页。设置只在「我的」里（页头齿轮+页内「设置」入口），底栏与桌面侧栏均无设置图标/入口；设置全局项为标题旁「全局设置」按钮，不占头像排。
 - 发布整个去掉：底栏四项从左到右 首页 / 伴侣 / 私信 / 我的（带文字标签），桌面侧栏同序，设置只在「我的」里、底栏无设置图标；中间 + 发布入口、发布页、首页/角色主页「代她发布」入口全站移除；空动态引导调主动找你。角色自发动态走主动找你/生活轨迹，不靠手动发布入口（服务端 createpost/旁聊代发去重保留）。
+
+## 服务端建帖拍照契约（2026-12-29，现行；发布 UI 已移除，本节为 createpost 服务端）
+角色自发带图动态须带 shootingEvidence（白名单：anchorLocked/anchorRef 引用/resourceRefs kind+externalKey/resourceId+title/selfCheck 四项/retries/captionDedup），verified 服务端判定（anchorLocked 且 selfCheck 全 true 且 resourceRefs 非空且 checkedAgainst>=1），无证据或未通过存 verified=false+unverifiedReason 未核验标记不冒充；本人代发/manual 无证据存 null。eventSnapshot 非空：事件 snapshot 与 lifeSnapshot 合并补缺、无事件现场组装、仍全空写 capturedAt/source/mood/activity/place 兜底。文案服务端查重兜底：近 5 条 caption 归一化 bigram Jaccard>=0.6 记 similarToPostId 只标记不拒绝。身材数字不入伴侣空间，证据不存身材/骨架/口令/路径/提示词原文。

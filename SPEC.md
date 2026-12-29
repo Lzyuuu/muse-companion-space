@@ -113,3 +113,22 @@
 - 每角色一会话，点开仅保留返回与角色信息、气泡、固定输入框。sendmessage 排队，中继领取并用 recordmessageresult 回写真实回复，失败可重试。列表与导航显示真实未读，按会话确认已读。
 - 「我的 → 设置 → 角色 → 主动找你」选择动态或私信渠道。主动私信开关默认关，关闭不影响普通回复。单张定妆照仅在「我的 → 编辑资料」二级菜单管理。
 - 全空间共用 getstate 七切片轮询（账号、动态、轨迹、私信、回忆、设置、通知）。只失效变更切片，无变化不重渲染。用 memo 和稳定引用复用未变组件，保留滚动位置、焦点、选区及输入草稿。按 [ACTIONS.md](ACTIONS.md) 和 [prompts/sync.md](prompts/sync.md) 实现，按 [验收清单](prompts/visual-qa.md) 检查。
+
+## 伴侣拍照原则（2026-12-29，现行）
+
+动态/私信带图必须走同一套拍照流程，三派发点共用服务端拼装函数 `shootingInstruction(displayName, characterId, channel, jobId, intent/场景, postPreference, 当前轨迹摘要, selfie 开关, 回写 action 与必传参数)`，channel 为 post/dm/photo，避免三处指令漂移。指令八项缺一不可，验收逐项核对派发文本：
+
+1. 锚点锁人：先读工作台该角色卡锚点与她自己的当前基底（getCharacter/getAnchorSnapshot，characterId 锁定），脸/发/人设以角色卡为准、不 OOC；选题贴人设、当前生活轨迹与动态倾向 postPreference（倾向只作选题/语气/配图参考，不改频率/可见范围）。
+2. 查词库高过率说法：searchCandidates 按本次维度/关键词优先过率最高且样本>=3 的说法，pending（样本<3）只作待测参考不下结论；每次生成/被拦按专业生图技能记账回词库。
+3. 资源库引用组装：browseResources 按类目/关键词挑姿势与服装条目（或 listResources 收藏），assemblePrompt 组装（mode=character-card、角色卡槽 ownCharacterId 自动注入锚点+基底，pose/costume 槽带条目 externalKey/resourceId），记录引用清单（kind+externalKey/resourceId+title）进 shootingEvidence.resourceRefs。
+4. 身材数字双写不缩水：生图提示词里身材厘米数字（三围/身高/体重）与罩杯字母同时写，数值以工作台角色卡锚点为准、不得自行调小或只写形容词；身材数字只出现在工作台与生图提示词，严禁写进伴侣空间任何字段/回写（createpost/recordphotoresult/recordmessageresult/recordproactiveresult 均不带），同步白名单与证据清洗同此铁律。
+5. 放大自查：出图后放大查手脚/关节/透视、脸发是否锁人、身材量感是否达到锚点数字；明显收档/缩水判不合格。
+6. 不合格自动重试：换说法/单变量调整重生，最多额外 3 次；仍不合格或硬拦截如实回写 error 说明卡在哪，不发缩水图冒充、不转渠道冒充。
+7. 文案查重去模板化：写文案前读她近 5 条动态 caption（私信读近 5 条她发出的消息），句式/开头/口头禅/emoji 习惯不得雷同，撞了换说法重写；结果记 shootingEvidence.captionDedup。服务端 createpost 再兜底：同账号最近 5 条可见动态 caption 归一化（去空白/标点/emoji）字符 bigram Jaccard >=0.6 记 similarToPostId，服务端值覆盖传入值、checkedAgainst 取实际比对条数，只标记不拒绝发布，caption 空跳过记 0。
+8. 回写证据：成功回写带 shootingEvidence（结构见 ACTIONS.md），anchorLocked 如实填（锚点已注入且自查锁人通过才 true）。
+
+派发接线：triggerProactive post 渠道接 shootingInstruction(channel="post")，保留 relayimage→createpost(initiation=character)，createpost 与 recordproactiveresult 带同一份 shootingEvidence；dm 渠道 selfie 允许且决定带图时同走全流程，图先 relayimage/registermedia(purpose="dm") 再 recordproactiveresult 回写 mediaId+证据，纯文字不强行带图但指令写明带图必须走此流程。spawnDmReply 指令补带图规则：回复带自拍/日常照走 shootingInstruction(channel="dm")，recordmessageresult 带 mediaId+shootingEvidence，纯文字不受影响。requestphoto 真派发：不再只落待办，落 job 后 spawn agent（expectsAction="recordphotoresult"，dedupeKey=`photo/<jobId>`，指令=shootingInstruction(channel="photo")），回写 recordphotoresult(jobId, imageRef, shootingEvidence) 或 error；保留 selfieDisabled/archived 校验与 intent/snapshot/purpose，payload 增记 characterId；spawn 失败如实标 job failed 并返回错误，不假装已派。
+
+shootingEvidence 白名单与 verified 服务端判定：清洗函数 sanitizeShootingEvidence 先过 FORBIDDEN_SYNC_KEYS/stripForbidden + MEDIA_FORBIDDEN_KEYS，再按白名单逐字段重建，未知键丢弃、字符串截断、retries 夹 0-3、resourceRefs 最多 8 条；只存布尔/引用 id/计数/短注，anchorRef 只许 characterId/masterVersion/baseWorkId，不存身材数字/骨架/口令/路径/提示词原文。verified 不信任传入值，由服务端判定：anchorLocked===true 且 selfCheck 四项全 true 且 resourceRefs 非空且 captionDedup.checkedAgainst>=1 才 true，否则 false。未核验标记：角色自发带图动态（kind=character 且 initiation=character/trajectory）无证据或 verified=false 时存 `{verified:false, unverifiedReason:"未提供拍摄证据"}`（或证据原样+verified=false），界面据此显示「未核验」标记、不冒充已核验；本人代发/manual 不强制、无证据存 null；旧帖/旧消息无字段不补造不回填，缺失即历史未核验。私信发图证据存回复消息 message.shootingEvidence（无图纯文字忽略），recordproactiveresult dm 可选 mediaId+shootingEvidence（不传仍 null 保持纯文字兼容），post 渠道证据存 job.payload 作回执凭据，recordphotoresult 证据存 job.payload 并在返回带出供 createpost 原样转交。
+
+eventSnapshot 非空：createpost 有 eventId 且事件有 snapshot 时用事件 snapshot 并以 lifeSnapshot 当前 outfit/scene/mood/activity 合并补缺（事件原值优先）；无 eventId 或事件无 snapshot 时 lifeSnapshot 现场组装；合并后仍全空至少写 `{capturedAt, source:"createpost", mood, activity, place}`，保证 eventSnapshot 永不为 null、永不全空；历史帖子不回填不改写，数据零丢失、旧 action 名兼容、不新增不改名 action。

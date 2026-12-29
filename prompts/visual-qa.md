@@ -54,3 +54,10 @@
 - [ ] 后台来信增加列表与导航角标。读 A 不清 B，读旧消息不清并发新消息。铃铛独立。主动私信失败不建帖。
 - [ ] 查看网络与渲染计数。连续三轮版本不变仅查 getstate，业务组件零新增渲染。逐一改七切片，确认仅相关查询失效、未变行 memo 命中。模拟断网恢复、旧响应迟到和隐藏页补取。
 - [ ] 刷动态时插入新帖、翻聊天历史时来信、编辑简介或评论时跨页数据变化，核对滚动锚点、草稿、输入法、焦点和选区不丢。
+
+## 伴侣拍照原则验收（2026-12-29，现行）
+- [ ] 派发文本八项逐项核：锚点+基底、searchCandidates 高过率、browseResources/assemblePrompt 记录引用、厘米+罩杯双写、放大自查、收档判不合格重试<=3、近5条文案查重、shootingEvidence 回写
+- [ ] 证据清洗：带身材/骨架/路径/提示词键传入 createpost，读回全部不存在，verified 按服务端规则判定；自发无证据 verified=false+unverifiedReason 且界面显「未核验」
+- [ ] eventSnapshot：无 eventId 角色动态读回非 null 非全空；旧帖抽查 caption/imageRef/visibility/eventSnapshot 不变、无证据旧帖不补造
+- [ ] requestphoto 真派发 spawn+recordphotoresult 回写，selfie 关闭拒绝；dm 纯文字无 mediaId 照常；本人代发无证据照常成功
+- [ ] 文案查重：近5条雷同被标记 similarToPostId（Jaccard>=0.6）只标记不拒绝；身材数字在伴侣空间任何字段查不到

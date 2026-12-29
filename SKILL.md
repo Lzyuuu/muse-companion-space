@@ -44,3 +44,12 @@
 - 每角色一会话，点开仅保留返回与角色信息、气泡、固定输入框。sendmessage 排队，中继领取并用 recordmessageresult 回写真实回复，失败可重试。列表与导航显示真实未读，按会话确认已读。
 - 「我的 → 设置 → 角色 → 主动找你」选择动态或私信渠道。主动私信开关默认关，关闭不影响普通回复。单张定妆照仅在「我的 → 编辑资料」二级菜单管理。
 - 全空间共用 getstate 七切片轮询（账号、动态、轨迹、私信、回忆、设置、通知）。只失效变更切片，无变化不重渲染。用 memo 和稳定引用复用未变组件，保留滚动位置、焦点、选区及输入草稿。按 [ACTIONS.md](ACTIONS.md) 和 [prompts/sync.md](prompts/sync.md) 实现，按 [验收清单](prompts/visual-qa.md) 检查。
+
+## 伴侣拍照原则验收（2026-12-29，现行）
+- [ ] shootingInstruction 八项齐全且三派发点共用：锚点基底锁人/词库高过率/资源库引用组装/身材双写不缩水/放大自查/重试<=3/近5条文案查重/证据回写；post、dm 带图、photo 三渠道指令逐项可核
+- [ ] shootingEvidence 白名单清洗：身材数字/骨架/口令/路径/提示词原文传入后读回全部不存在；verified 服务端判定（anchorLocked+selfCheck 四项+resourceRefs 非空+checkedAgainst>=1），传入 verified 不作数
+- [ ] 未核验标记：角色自发带图无证据读回 verified=false+unverifiedReason、界面显「未核验」；旧帖不补造；本人代发/manual 无证据存 null
+- [ ] eventSnapshot 非空：无 eventId 发角色动态读回非 null 非全空；有事件 snapshot 时事件原值优先、当前值补缺；历史帖不回填
+- [ ] 文案查重：派发事前近 5 条查重重写，服务端 bigram Jaccard>=0.6 标记 similarToPostId 只标记不拒绝
+- [ ] requestphoto 真派发：落 job 后 spawn、dedupeKey=photo/<jobId>、回写 recordphotoresult 带证据，spawn 失败如实 failed；selfie 关闭仍拒绝；dm 纯文字不带 mediaId 照常落消息
+- [ ] 身材数字不入伴侣空间：同步白名单、证据、帖子/消息/ job 字段均无三围身高体重罩杯等数字

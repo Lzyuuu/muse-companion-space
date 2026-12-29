@@ -6,3 +6,6 @@
 在每角色「主动找你」内选择「动态」或「私信」，另设「主动私信」开关，默认关。用 updateproactive 保存 channel 与 proactiveDmEnabled，重进从 getproactive 回显。立即按钮随渠道显示「让她现在发一条动态」或「让她现在发一条私信」。私信开关关时禁用主动发私信并说明原因，保留普通聊天回复。
 
 定时与手动 requestproactivenow 共用服务端校验，执行前复查角色、主动总开关、渠道、私信开关、时段、静默、忙碌、冷却和额度。跳过显示原因。私信成功写入该角色原会话并更新未读，失败不转动态，不同时发两处。
+
+## 主动带图拍照流程（2026-12-29，现行）
+主动 post 派发接 shootingInstruction(channel=post) 八项（锚点基底锁人贴人设轨迹 postPreference、词库高过率、资源库引用、身材双写不缩水、放大自查、重试<=3、近5条文案查重、证据回写），relayimage→createpost(initiation=character)，createpost 与 recordproactiveresult 带同一份 shootingEvidence；dm 渠道 selfie 允许且决定带图时同走全流程（relayimage/registermedia purpose=dm 后 recordproactiveresult 回写 mediaId+证据），纯文字不强行带图。verified 服务端判定，无证据自发带图标未核验；身材数字不入伴侣空间。

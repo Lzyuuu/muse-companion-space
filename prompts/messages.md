@@ -16,3 +16,6 @@
 getorcreatethread → sendmessage（同次提交复用 requestId）→ 显示「排队中·未送达」→ 中继 listpending 领取 → recordmessageresult 写真实结果 → listmessages 取回完整回复。禁止本地模拟回复或按时间改送达。失败走 retrymessage，复用原消息。详见 ACTIONS.md。
 
 listthreads 取摘要，只有角色入站消息计未读。当前会话前台可见且消息已展示才用 markthreadread 确认看到的序号。后台、切换角色、仅拉列表或读铃铛通知都不清未读。主动私信进入同一会话，沿用相同规则。
+
+## 私信带图拍照流程（2026-12-29，现行）
+回复带自拍/日常照必须走 shootingInstruction(channel=dm) 八项全流程（锚点基底锁人、词库高过率、资源库引用组装、身材厘米+罩杯双写、放大自查收档判不合格、重试<=3、近5条她发出的消息文案查重、证据回写），recordmessageresult 带 mediaId+shootingEvidence 存 message.shootingEvidence；主动私信带图经 recordproactiveresult 可选 mediaId+证据落消息。纯文字回复不强行带图、不受影响。证据白名单清洗、verified 服务端判定；身材数字不入伴侣空间。

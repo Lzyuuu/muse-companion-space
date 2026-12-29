@@ -13,3 +13,6 @@
 2. 按 ACTIONS.md 比较 accounts、feed、trajectory、messages、memories、settings、notifications。无变化直接返回，不写状态、不失效、不拉详情、不重渲染。只失效变更切片，活跃查询局部拉取，隐藏页标脏待进入再取。写操作也只更新受影响缓存。刷新成功才确认对应版本，失败保留脏标记，丢弃过期响应。
 3. 按账号、会话和实体 ID 分缓存。私信变化先核对摘要及会话版本，仅更新受影响的打开线程，包含旧气泡状态。相同内容复用对象引用，稳定 key、回调和选择器，列表行、动态卡、头像、气泡用 memo。禁止给页面挂时间戳 key 或全局 invalidate。
 4. 不卸载页面。保留当前角色、分段、滚动锚点、焦点、光标选区、输入法组合、评论与私信草稿及未保存表单。列表头插入按首个可见 ID 和像素偏移补偿，聊天贴底规则见 messages.md。
+
+## 拍照中继与证据（2026-12-29，现行）
+requestphoto 真派发：落 job 后 spawn agent（expectsAction=recordphotoresult、dedupeKey=`photo/<jobId>`），指令为共用 shootingInstruction(channel=photo) 八项（锚点基底锁人、词库高过率、资源库引用组装、身材厘米+罩杯双写、放大自查、重试<=3、近5条文案查重、证据回写），不再只落待办；spawn 失败 job 标 failed 如实返回。主动 post/dm 带图同走 shootingInstruction，relayimage 后 createpost/recordproactiveresult 带同一份 shootingEvidence。证据白名单清洗、verified 服务端判定、自发带图无证据标未核验；身材数字只在工作台/提示词，绝不经中继写入伴侣空间任何字段（同步白名单与证据清洗双剥离）。

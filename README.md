@@ -73,7 +73,7 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 
 **ZIP · SHA-256**
 
-`daa6c9324a76a4f20f52611e6e775cd1406ff9467660f68fda2be6cdecf3b0f6`
+`fe63f808ae5fcfa0005a2156cb216a04190addd435d0ec7239c8eb08379e06d0`
 
 ## 维护约定
 
@@ -92,3 +92,7 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 - 日程入口唯一：只在伴侣主页曲线（轨迹）标签页内，含推进到现在与只读日程面板；首页删动态/轨迹切换、状态卡、桌面今日轨迹栏与二级菜单，只留头像排+动态流；伴侣主页/设置/管理菜单删「日程（只读）」按钮。
 - 首页动态流默认不筛选全部角色混排，点头像只看该角色（选中圈+对勾），再点同一头像取消回全部。
 - 整体紧凑：头像排/标题/卡片间距内边距/底栏调小，动态图高度封顶，中间可视区更高，手机优先桌面同步；底栏首页/伴侣/私信/我的，设置只在我的里。截图待补拍以文字为准。
+
+## 伴侣拍照原则（2026-12-29，现行）
+
+角色动态/私信带图走共用 `shootingInstruction` 八项：锚点+基底锁人不 OOC 贴轨迹倾向、词库高过率说法、资源库姿势服装引用组装、身材厘米+罩杯双写不缩水（身材数字只在工作台/提示词、不入伴侣空间）、放大自查收档判不合格、重试最多额外 3 次、近 5 条文案查重、回写 shootingEvidence。证据白名单清洗（只存布尔/引用 id/计数/短注），verified 服务端判定，自发带图无证据如实标「未核验」；createpost eventSnapshot 永不为空；requestphoto 真派发 spawn agent 回写 recordphotoresult，不再只落待办。详见 SPEC.md「伴侣拍照原则」与 ACTIONS.md「伴侣拍照证据与派发契约」。

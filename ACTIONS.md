@@ -91,3 +91,22 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | notifications | 铃铛通知、任务回执、同步与备份面板 |
 
 共享视图订阅各自依赖。私信已读只改 messages，改头像只改 accounts，发动态且生成通知才同时改 feed 和 notifications。关联媒体更新也推进实际引用内容发生变化的切片。客户端流程见 prompts/sync.md。
+
+## 伴侣拍照证据与派发契约（2026-12-29，现行）
+
+共用拼装 `shootingInstruction(...)`（入参 displayName/characterId/channel=post|dm|photo/jobId/intent/postPreference/轨迹摘要/selfie 开关/回写 action 与必传参数）供 triggerProactive、requestphoto、spawnDmReply 三派发点共用。指令八项：①读工作台角色卡锚点+她自己的当前基底锁人、不 OOC、贴人设/轨迹/postPreference；②searchCandidates 查高过率说法（样本>=3 优先，pending 待测不下结论，生成/被拦记账词库）；③browseResources/listResources 挑姿势服装、assemblePrompt（mode=character-card、ownCharacterId 注入锚点基底，pose/costume 槽带 externalKey/resourceId）并记录引用清单；④身材厘米数字+罩杯字母双写不缩水，数值以工作台锚点为准，身材数字不入伴侣空间任何字段/回写；⑤放大自查手脚关节透视/脸发锁人/身材量感，收档缩水判不合格；⑥不合格换说法单变量重试最多额外 3 次，仍失败/硬拦截如实回写 error 不冒充；⑦近 5 条动态（私信近 5 条她发出的消息）文案查重去模板化、撞了重写；⑧回写 shootingEvidence，anchorLocked 如实填。
+
+| action | 拍照增量契约 |
+|---|---|
+| requestphoto | 真派发：落 job 后 spawn agent（expectsAction=recordphotoresult，dedupeKey=`photo/<jobId>`，指令 shootingInstruction channel=photo），不再只落待办；保留 selfieDisabled/archived 校验与 intent/snapshot/purpose，payload 增 characterId；spawn 失败 job 标 failed 并返回错误 |
+| recordphotoresult | 接受并清洗 shootingEvidence，存 job.payload.shootingEvidence 并在返回带出；失败回写 error；createpost 引用该图时原样转交同一份证据 |
+| createpost | 接受 shootingEvidence 清洗后存 post.shootingEvidence；角色自发带图无证据/verified=false 存未核验标记 `{verified:false, unverifiedReason}`，本人代发/manual 无证据存 null；eventSnapshot 非空（事件 snapshot+lifeSnapshot 合并补缺，无事件现场组装，仍全空写 capturedAt/source/mood/activity/place 兜底，永不 null 永不全空）；服务端文案查重兜底（近 5 条 caption 归一化 bigram Jaccard>=0.6 记 similarToPostId 覆盖传入值，只标记不拒绝） |
+| recordmessageresult | 带 mediaId 时接受清洗 shootingEvidence 存 message.shootingEvidence；无图纯文字忽略该字段 |
+| recordproactiveresult | dm 新增可选 mediaId+shootingEvidence 落消息（不传 mediaId 仍 null、纯文字兼容）；post 接受 shootingEvidence 存 job.payload 作回执凭据，须与 createpost 同一份 |
+| requestproactivenow / runproactivecheck | post 接 shootingInstruction(channel=post) 后 relayimage→createpost(initiation=character)；dm 带图（selfie 允许时）同走全流程 relayimage/registermedia(purpose=dm) 回写，纯文字不强行带图 |
+
+shootingEvidence 白名单结构（sanitizeShootingEvidence：先 stripForbidden+MEDIA_FORBIDDEN_KEYS，再白名单重建，未知键丢弃、字符串截断、retries 夹 0-3、resourceRefs<=8）：
+```json
+{"anchorLocked":true,"anchorRef":{"characterId":3,"masterVersion":12,"baseWorkId":60},"resourceRefs":[{"kind":"pose","externalKey":"...","resourceId":null,"title":"..."},{"kind":"costume","externalKey":"...","resourceId":123,"title":"..."}],"selfCheck":{"handsFeetOk":true,"perspectiveOk":true,"identityOk":true,"bodyVolumeOk":true,"note":"一句话自查结论"},"retries":1,"captionDedup":{"checkedAgainst":5,"similarToPostId":null,"rewritten":true},"verified":true}
+```
+只存布尔/引用 id/计数/短注；anchorRef 只许 characterId/masterVersion/baseWorkId；身材数字/骨架/口令/路径/提示词原文一律剥离不入伴侣空间。verified 服务端判定不信任传入：anchorLocked=true 且 selfCheck 四项全 true 且 resourceRefs 非空且 captionDedup.checkedAgainst>=1 才 true。旧帖/旧消息缺字段不补造 verified。相关 action description 同步写明全流程派发、证据结构、verified 判定、未核验标记、身材数字不入伴侣空间；不新增不改名不删 action。
