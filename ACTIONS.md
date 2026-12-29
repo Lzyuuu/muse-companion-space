@@ -3,7 +3,7 @@
 Actions 为原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
 
 ## 数据表（逻辑）
-accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
+accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，每角色一会话；消息含排队/送达真实状态）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
 
 ## Actions（44 个）
 | action | 语义 |
@@ -19,7 +19,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | commentpost / listcomments | 评论（评角色动态生成必回待办不伪造回复）/ 评论时间正序 |
 | collectpost | 收藏动态回图册（落中继任务） |
 | importseeds | 历史动态迁移专用（仅补录/迁移现有动态，dryRun 校验、缺日期待补、墓碑不复活）；禁止用于新收藏自动建帖/搬运，收藏不自动同步动态 |
-| listconversations | 私信会话列表（待试点：无消息无未读不发送） |
+| listconversations | 私信会话列表（每角色一会话，点开进聊天对话界面） |
 | listfootprints / updatestatus | 轨迹足迹时间线 / 手动记录当前状态 |
 | getschedule / saveschedule | 生效日程（日期覆盖优先）/ 保存模板或覆盖校验不重叠 |
 | advancetrajectory | 按日程推进轨迹（自动受统一开关约束） |
@@ -57,7 +57,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | C2 场景 | listscenes / findscene / savesceneversion / archivescene |
 | C3 事件 | commitlifeevent / geteventsnapshot |
 | C4 回忆媒体 | savememory2 / listmemories2 / removememory / registermedia / listmedia / removemedia（createpost publishRequestId/sourceKey 去重含旁聊代发、取消本人发布、敏感默认仅你、visibility 字段保留展示去标签、未中继图拒绝、私信禁转） |
-| C5 私信 | getorcreatethread / listthreads / listmessages / sendmessage / recordmessageresult / retrymessage / opensidechat / pilotstats |
+| C5 私信 | getorcreatethread / listthreads / listmessages / sendmessage / recordmessageresult / retrymessage / opensidechat / pilotstats（对话界面底部固定输入框回车发送走 sendmessage 排队，气泡状态如实标「排队中·未送达」，recordmessageresult 回写后才更新状态，不冒充送达） |
 | C6 故事 | liststories / savestory / launchstory / pausestory / resumestory / endstory / confirmstorysummary / deletestory |
 | C7 规则 | listrules / previewrules / applyrules / togglerule / undorule |
 | C8 偏好 | geteffectivepreferences / savepreferences / resetpreferenceoverride |
