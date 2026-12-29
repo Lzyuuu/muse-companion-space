@@ -1,2 +1,2 @@
 # 设置（主页内）
-声音：每角色声线档案绑定、引擎音量自动播放强制语音对象。配置：动态/轨迹/互动/主动统一频率、静默时段、默认可见范围。备份：exportdata/importdata JSON不含密钥，自动备份默认关。未接通项禁用并标注，不冒充启用。
+声音：每角色声线档案绑定、引擎音量自动播放强制语音对象。配置：动态/轨迹/互动/主动统一频率、静默时段、默认可见范围。备份面板（设置内不另开空间，bawan模式）：名字可改默认「宇的备份」，梅子粉圆环倒计时/概况三格/控制卡/操作记录/历史卡；每晚00:00北京时间 workspace全打包+记忆核心+两空间导出、密钥不进包、上传Drive「宇备份」保留7天、01:00同步核对；动作 getpanel/runbackupnow/syncnow/setautobackup/updateschedule/addmanualrecord/updatebackupnote/deleterecord/trashbackup/recordbackupresult/recordsyncresult/recordcontrolresult/recordtrashresult/seedinitialdata，另保留 exportdata/importdata JSON不含密钥。未接通项禁用并标注，不冒充启用。

@@ -31,6 +31,12 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | updatevoice / deletevoice / setcurrentvoice | 更新元数据 / 停用解绑 / 绑定当前声线（只能选自己的） |
 | getsettings / savesettings | 读全局设置 / 保存，未接通项不能冒充启用 |
 | exportdata / importdata | 导出备份 JSON（不含密钥母卡原文）/ 导入先预检墓碑优先恢复后自动开关全关 |
+| getpanel | 备份面板只读：设置/备份记录/操作记录 |
+| runbackupnow / syncnow | 立即备份/同步核对：落任务由助手执行，不伪造结果 |
+| setautobackup / updateschedule | 开关每晚自动备份 / 改时间保留天数，改后读回实际状态核对 |
+| addmanualrecord / updatebackupnote / deleterecord / trashbackup | 补录记录 / 改备注 / 删记录（不删文件）/ 清理这份（删除前问用户） |
+| recordbackupresult / recordsyncresult / recordcontrolresult / recordtrashresult | agent 回调写回备份/同步/控制/清理真实结果，更新同一轮 pending |
+| seedinitialdata | 首次写入已核实备份现状，已有数据不动 |
 | applycardsync | 中继写入卡同步：建号/更新/归档按 characterId 映射 |
 | relayimage | 中继图片本体 workId+sha256+base64，校验哈希幂等，可选设头像，须串行 |
 | listpending / completejob / retryjob | 待处理中继任务 / 回执完成 / 失败重试原去重键排队 |

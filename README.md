@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 | 私信 | 每角色一会话，混合模式（待双角色试点） | [prompts/messages.md](prompts/messages.md) |
 | 主页 | 网格/精选/共同回忆/轨迹/当前状态/设置入口 | [prompts/profile.md](prompts/profile.md) |
 
-设置（声音/频率/备份）见 [prompts/settings.md](prompts/settings.md)，与工作台同步中继见 [prompts/sync.md](prompts/sync.md)，全站风格见 [prompts/style-guide.md](prompts/style-guide.md)。
+设置（声音/频率/备份面板：每晚00:00 workspace全打包上传Drive「宇备份」保留7天，名字可改默认「宇的备份」）见 [prompts/settings.md](prompts/settings.md)，与工作台同步中继见 [prompts/sync.md](prompts/sync.md)，全站风格见 [prompts/style-guide.md](prompts/style-guide.md)。
 
 ## 截图（走查实拍 2026-12-29）
 
