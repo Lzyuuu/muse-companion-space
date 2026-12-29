@@ -35,6 +35,7 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | runbackupnow / syncnow | 立即备份/同步核对：落任务由助手执行，不伪造结果 |
 | setautobackup / updateschedule | 开关每晚自动备份 / 改时间保留天数，改后读回实际状态核对 |
 | addmanualrecord / updatebackupnote / deleterecord / trashbackup | 补录记录 / 改备注 / 删记录（不删文件）/ 清理这份（删除前问用户） |
+| renamebackup / recordrenameresult | 备份改名：面板标题与 Drive 文件夹一起改，派活按文件夹 id 改名；回调写回真实结果，失败标红不假装，同名保存不派活 |
 | recordbackupresult / recordsyncresult / recordcontrolresult / recordtrashresult | agent 回调写回备份/同步/控制/清理真实结果，更新同一轮 pending |
 | seedinitialdata | 首次写入已核实备份现状，已有数据不动 |
 | applycardsync | 中继写入卡同步：建号/更新/归档按 characterId 映射 |
