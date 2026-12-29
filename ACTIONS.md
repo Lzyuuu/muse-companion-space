@@ -3,7 +3,7 @@
 Actions 为原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
 
 ## 数据表（逻辑）
-accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
+accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
 
 ## Actions（44 个）
 | action | 语义 |
@@ -29,7 +29,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | reviewmemory / updatememory / deletememory | 确认拒绝候选 / 修订回待确认 / 删除写墓碑 |
 | getvoicestate / addvoice | 声线档案与绑定 / 新增声线档案只记不合成 |
 | updatevoice / deletevoice / setcurrentvoice | 更新元数据 / 停用解绑 / 绑定当前声线（只能选自己的） |
-| getsettings / savesettings | 读设置 / 保存：设置一级常显、按角色整组（主动找你/声线/账号开关/规则偏好）+全局项（声音/静默默认/备份/同步），未接通项不能冒充启用 |
+| getsettings / savesettings | 读设置 / 保存：设置只在「我的」里进入、一级常显、按角色整组（主动找你/声线/账号开关/规则偏好）+全局项（声音/静默默认/备份/同步），未接通项不能冒充启用 |
 | exportdata / importdata | 导出备份 JSON（不含密钥母卡原文）/ 导入先预检墓碑优先恢复后自动开关全关 |
 | getpanel | 备份面板只读：设置/备份记录/操作记录 |
 | runbackupnow / syncnow | 立即备份/同步核对：落任务由助手执行，不伪造结果 |
