@@ -1,4 +1,4 @@
-# 备份面板（设置内）
+# 备份面板（设置全局项组内，设置一级常显）
 
 照 bawan-muse-companion 备份面板模式，放在伴侣空间设置内、不另开空间。名字可改、默认「宇的备份」。业务：每晚 00:00 北京时间自动备份，01:00 同步核对；打包 workspace 全量（排除备份目录本身与密钥凭据）+ 记忆核心文件 + 两空间数据导出 JSON（打包前只读导出校验），文件名 `yu-backup-YYYY-MM-DD.tar.gz`（TZ=Asia/Shanghai），上传 Google Drive 文件夹「宇备份」，保留 7 天，超期标待清理、删除本地/Drive 文件前先问用户。密钥不进包。定时任务 `nightly-yu-backup-drive` / `nightly-yu-backup-sync` 由助手侧 cron 执行，面板动作只落任务与回执，不伪造成功；改开关/时间后读回实际状态核对。备份完成更新同一轮 pending 记录，不另起一条。另保留 exportdata/importdata JSON（不含密钥）。
 

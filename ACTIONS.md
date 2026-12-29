@@ -3,18 +3,18 @@
 Actions 为原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
 
 ## 数据表（逻辑）
-accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见范围/来源/精选/墓碑）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（统一频率/静默/声音/备份）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
+accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
 
 ## Actions（44 个）
 | action | 语义 |
 |---|---|
 | getstate | 空间摘要：账号导航、当前状态、设置摘要、能力状态、上次中继时间 |
 | listaccounts / getaccount | 账号列表（按状态过滤）/ 单账号主页资料、可见计数、轨迹状态 |
-| updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单 |
+| updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单（我的主页入口改名「相册头像」，本人只设单个我的定妆照） |
 | setaccountstatus | 账号状态、启用与分项开关（动态/轨迹/互动/主动） |
-| listfeed / getpost | 信息流或账号网格按日期倒排筛账号精选 / 单条动态与互动摘要 |
-| createpost | 发布动态：本人或代角色，可见范围三档；角色动态须角色自发（自己发起自己拍，或挑图册候选素材按人设/生活场景重新包装），新收藏不得自动调用建帖 |
-| updatepost / deletepost | 编辑文案地点心情可见范围精选 / 删除写墓碑，图册原作不受影响 |
+| listfeed / getpost | 信息流合并展示全部动态按日期倒排（不按可见范围分档/筛选、展示不打分档标签，visibility 字段保留判权限）或账号网格筛精选 / 单条动态与互动摘要 |
+| createpost | 发布动态：只代角色/角色自发，取消本人发布（本人账号拒绝建帖）；可见范围三档字段保留（展示去标签）；旁聊代发带 publishRequestId/sourceKey 去重、重复/重试只落一条返回原 postId；角色动态须角色自发（自己发起自己拍，或挑图册候选素材按人设/生活场景重新包装），新收藏不得自动调用建帖 |
+| updatepost / deletepost | 编辑文案地点心情可见范围（字段保留）精选 / 删除写墓碑，图册原作不受影响 |
 | likepost / listlikes | 点赞取消（本人身份幂等）/ 点赞账号列表 |
 | commentpost / listcomments | 评论（评角色动态生成必回待办不伪造回复）/ 评论时间正序 |
 | collectpost | 收藏动态回图册（落中继任务） |
@@ -29,7 +29,7 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | reviewmemory / updatememory / deletememory | 确认拒绝候选 / 修订回待确认 / 删除写墓碑 |
 | getvoicestate / addvoice | 声线档案与绑定 / 新增声线档案只记不合成 |
 | updatevoice / deletevoice / setcurrentvoice | 更新元数据 / 停用解绑 / 绑定当前声线（只能选自己的） |
-| getsettings / savesettings | 读全局设置 / 保存，未接通项不能冒充启用 |
+| getsettings / savesettings | 读设置 / 保存：设置一级常显、按角色整组（主动找你/声线/账号开关/规则偏好）+全局项（声音/静默默认/备份/同步），未接通项不能冒充启用 |
 | exportdata / importdata | 导出备份 JSON（不含密钥母卡原文）/ 导入先预检墓碑优先恢复后自动开关全关 |
 | getpanel | 备份面板只读：设置/备份记录/操作记录 |
 | runbackupnow / syncnow | 立即备份/同步核对：落任务由助手执行，不伪造结果 |
@@ -56,7 +56,7 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | C1 衣橱 | listoutfits / saveoutfit / archiveoutfit / markpraised / togglefavoriteoutfit / setcurrentoutfit |
 | C2 场景 | listscenes / findscene / savesceneversion / archivescene |
 | C3 事件 | commitlifeevent / geteventsnapshot |
-| C4 回忆媒体 | savememory2 / listmemories2 / removememory / registermedia / listmedia / removemedia（createpost 增 publishRequestId 去重、敏感默认仅你、未中继图拒绝、私信禁转） |
+| C4 回忆媒体 | savememory2 / listmemories2 / removememory / registermedia / listmedia / removemedia（createpost publishRequestId/sourceKey 去重含旁聊代发、取消本人发布、敏感默认仅你、visibility 字段保留展示去标签、未中继图拒绝、私信禁转） |
 | C5 私信 | getorcreatethread / listthreads / listmessages / sendmessage / recordmessageresult / retrymessage / opensidechat / pilotstats |
 | C6 故事 | liststories / savestory / launchstory / pausestory / resumestory / endstory / confirmstorysummary / deletestory |
 | C7 规则 | listrules / previewrules / applyrules / togglerule / undorule |
