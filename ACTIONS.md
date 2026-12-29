@@ -1,16 +1,16 @@
 # 数据模型与 Actions
 
-Actions 为原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
+基础 Actions 来自原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
 
 ## 数据表（逻辑）
 accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，每角色一会话；消息含排队/送达真实状态）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
 
-## Actions（44 个）
+## 基础 Actions（原清单）
 | action | 语义 |
 |---|---|
 | getstate | 空间摘要：账号导航、当前状态、设置摘要、能力状态、上次中继时间 |
 | listaccounts / getaccount | 账号列表（按状态过滤）/ 单账号主页资料、可见计数、轨迹状态 |
-| updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单（我的主页入口改名「相册头像」，本人只设单个我的定妆照） |
+| updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单（「编辑资料」二级菜单内选相册头像，本人只设单个我的定妆照） |
 | setaccountstatus | 账号状态、启用与分项开关（动态/轨迹/互动/主动） |
 | listfeed / getpost | 信息流合并展示全部动态按日期倒排（不按可见范围分档/筛选、展示不打分档标签，visibility 字段保留判权限）或账号网格筛精选 / 单条动态与互动摘要 |
 | createpost | 发布动态：只代角色/角色自发，取消本人发布（本人账号拒绝建帖）；可见范围三档字段保留（展示去标签）；旁聊代发带 publishRequestId/sourceKey 去重、重复/重试只落一条返回原 postId；角色动态须角色自发（自己发起自己拍，或挑图册候选素材按人设/生活场景重新包装），新收藏不得自动调用建帖 |
@@ -66,3 +66,28 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | C11 回执 | upsertreceipt / listreceipts / markreceiptread |
 | C12 同步 | getsyncmaintenance / recordsyncmaintenance（applycardsync 剥禁传字段、旧版本跳过） |
 | C13 备份 | getbackupmanifest / restorerehearsal / getlifedata（exportdata/importdata 覆盖生活层） |
+
+## 私信与状态增量契约
+
+以下新增字段和 markthreadread 为复刻约定，未计入原版实测清单。
+
+- sendmessage(threadId, requestId, text) 校验归属，按用户、会话与 requestId 幂等，事务写入用户消息和中继任务，返回 messageId、queued。listpending 按会话顺序独占领取，绑定角色、threadId、messageId 与尝试号。
+- recordmessageresult 校验任务绑定和尝试号。成功须有完整回复，同一事务把原消息改为 delivered、追加唯一 replyTo=messageId 的角色消息、更新摘要和未读。失败写 failed 与原因，retrymessage 沿用原 messageId 并递增尝试号。重复成功返回原回复，迟到失败不覆盖成功。completejob 仅确认任务，不能代替消息回写。
+- listthreads / listconversations 返回 threadId、末条摘要、时间、unreadCount。listmessages(threadId, afterSeq) 按会话序号增量取新消息，另按 messageId 合并旧消息状态变化（可重取受影响页）。markthreadread(threadId, throughSeq) 校验归属和序号，已读游标只前进，返回该线程与全局未读数。仅统计游标后的角色消息，清读不表示对方已读。
+- getproactive / updateproactive 按角色读写 channel（post 或 dm）和 proactiveDmEnabled（默认 false）。runproactivecheck 与 requestproactivenow 按 prompts/frequency.md 校验。按角色、事件、日期去重，dm 只追加角色消息，不触发自动回复。recordproactiveresult 校验实际落库凭据，dm 用 threadId/messageId，post 用 postId。无凭据不记成功。
+
+### getstate 七切片
+
+轻量轮询返回 versions 和私信未读总数。每个切片用单调版本号，按用户权限隔离。业务提交时只推进实际变化的版本，覆盖编辑、删除、回调与导入。轮询时间、空检查、重复回执和相同值保存不推进版本。
+
+| 键 | 数据与失效范围 |
+|---|---|
+| accounts | 账号、头像、资料与归档 |
+| feed | 动态、赞评、精选及主页动态网格 |
+| trajectory | 日程、足迹、当前状态与今日轨迹 |
+| messages | 会话摘要、消息状态、回复和私信未读 |
+| memories | 回忆、候选、故事与关联媒体 |
+| settings | 角色与全局设置、渠道、声线、规则和偏好 |
+| notifications | 铃铛通知、任务回执、同步与备份面板 |
+
+共享视图订阅各自依赖。私信已读只改 messages，改头像只改 accounts，发动态且生成通知才同时改 feed 和 notifications。关联媒体更新也推进实际引用内容发生变化的切片。客户端流程见 prompts/sync.md。
