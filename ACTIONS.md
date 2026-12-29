@@ -49,3 +49,20 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 跨空间无直读：助手读工作台→调 applycardsync 同步角色账号/人设核心、按明确需要调 relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook `companion-relay-gate` 每分钟查变化，没活静默，有活唤醒处理，铁律不自动建帖：动态角色自发、收藏不自动同步动态，图册是制作成果库、收藏图仅作候选素材、挑图发也要重新包装，现有动态保留不动。
 
 主动找你 actions：getproactive（读单/全部角色档位与 due）、updateproactive（保存档位/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
+
+## C1-C13 新增 actions（2026-12-29，含既有共 122 个）
+| 范围 | actions |
+|---|---|
+| C1 衣橱 | listoutfits / saveoutfit / archiveoutfit / markpraised / togglefavoriteoutfit / setcurrentoutfit |
+| C2 场景 | listscenes / findscene / savesceneversion / archivescene |
+| C3 事件 | commitlifeevent / geteventsnapshot |
+| C4 回忆媒体 | savememory2 / listmemories2 / removememory / registermedia / listmedia / removemedia（createpost 增 publishRequestId 去重、敏感默认仅你、未中继图拒绝、私信禁转） |
+| C5 私信 | getorcreatethread / listthreads / listmessages / sendmessage / recordmessageresult / retrymessage / opensidechat / pilotstats |
+| C6 故事 | liststories / savestory / launchstory / pausestory / resumestory / endstory / confirmstorysummary / deletestory |
+| C7 规则 | listrules / previewrules / applyrules / togglerule / undorule |
+| C8 偏好 | geteffectivepreferences / savepreferences / resetpreferenceoverride |
+| C9 声线 | previewvoice / bindvoice / playmessagevoice / recordvoiceaudio |
+| C10 主动 | 沿用 getproactive/updateproactive/requestproactivenow/recordproactiveresult/runproactivecheck，增 channel/busyUntil/冷却/日额度校验 |
+| C11 回执 | upsertreceipt / listreceipts / markreceiptread |
+| C12 同步 | getsyncmaintenance / recordsyncmaintenance（applycardsync 剥禁传字段、旧版本跳过） |
+| C13 备份 | getbackupmanifest / restorerehearsal / getlifedata（exportdata/importdata 覆盖生活层） |
