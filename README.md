@@ -67,7 +67,7 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 
 **ZIP · SHA-256**
 
-`8d83a891323684b782a87e75fc594832a51a6be592aa6d2c776df8800791533f`
+`5f46632dd49fa6b4b1d4753453667ba9ded0f18b27aff245b0180d5ce415468d`
 
 ## 维护约定
 
