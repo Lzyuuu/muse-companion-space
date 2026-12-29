@@ -13,12 +13,12 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单 |
 | setaccountstatus | 账号状态、启用与分项开关（动态/轨迹/互动/主动） |
 | listfeed / getpost | 信息流或账号网格按日期倒排筛账号精选 / 单条动态与互动摘要 |
-| createpost | 发布动态：本人或代角色，图册引用，可见范围三档 |
+| createpost | 发布动态：本人或代角色，可见范围三档；角色动态须角色自发（自己发起自己拍，或挑图册候选素材按人设/生活场景重新包装），新收藏不得自动调用建帖 |
 | updatepost / deletepost | 编辑文案地点心情可见范围精选 / 删除写墓碑，图册原作不受影响 |
 | likepost / listlikes | 点赞取消（本人身份幂等）/ 点赞账号列表 |
 | commentpost / listcomments | 评论（评角色动态生成必回待办不伪造回复）/ 评论时间正序 |
 | collectpost | 收藏动态回图册（落中继任务） |
-| importseeds | 种子导入：dryRun 校验或逐条建帖，缺日期待补、墓碑不复活 |
+| importseeds | 历史动态迁移专用（仅补录/迁移现有动态，dryRun 校验、缺日期待补、墓碑不复活）；禁止用于新收藏自动建帖/搬运，收藏不自动同步动态 |
 | listconversations | 私信会话列表（待试点：无消息无未读不发送） |
 | listfootprints / updatestatus | 轨迹足迹时间线 / 手动记录当前状态 |
 | getschedule / saveschedule | 生效日程（日期覆盖优先）/ 保存模板或覆盖校验不重叠 |
@@ -46,4 +46,4 @@ accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见�
 | requestwriteback | 请求成长记忆回写母卡（确认后才写） |
 
 ## 中继约定
-跨空间无直读：助手读工作台→调 applycardsync/relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook 每分钟查变化，没活静默，有活唤醒搬运。
+跨空间无直读：助手读工作台→调 applycardsync 同步角色账号/人设核心、按明确需要调 relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook `companion-relay-gate` 每分钟查变化，没活静默，有活唤醒处理，铁律不自动建帖：动态角色自发、收藏不自动同步动态，图册是制作成果库、收藏图仅作候选素材、挑图发也要重新包装，现有动态保留不动。
