@@ -48,7 +48,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 ## 中继约定
 跨空间无直读：助手读工作台→调 applycardsync 同步角色账号/人设核心、按明确需要调 relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook `companion-relay-gate` 每分钟查变化，没活静默，有活唤醒处理，铁律不自动建帖：动态角色自发、收藏不自动同步动态，图册是制作成果库、收藏图仅作候选素材、挑图发也要重新包装，现有动态保留不动。
 
-主动找你 actions：getproactive（读单/全部角色档位与 due）、updateproactive（保存档位/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
+主动找你 actions：getproactive（读单/全部角色黏人档位/淫乱度 lewdness 五档与 due）、updateproactive（保存黏人档位/淫乱度 lewdness 0-100 五档默认50/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
 
 ## C1-C13 新增 actions（2026-12-29，含既有共 122 个）
 | 范围 | actions |
@@ -94,7 +94,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 
 ## 伴侣拍照证据与派发契约（2026-12-29，现行）
 
-共用拼装 `shootingInstruction(...)`（入参 displayName/characterId/channel=post|dm|photo/jobId/intent/postPreference/轨迹摘要/selfie 开关/回写 action 与必传参数）供 triggerProactive、requestphoto、spawnDmReply 三派发点共用。指令八项：①读工作台角色卡锚点+她自己的当前基底锁人、不 OOC、贴人设/轨迹/postPreference；②searchCandidates 查高过率说法（样本>=3 优先，pending 待测不下结论，生成/被拦记账词库）；③browseResources/listResources 挑姿势服装、assemblePrompt（mode=character-card、ownCharacterId 注入锚点基底，pose/costume 槽带 externalKey/resourceId）并记录引用清单；④身材厘米数字+罩杯字母双写不缩水，数值以工作台锚点为准，身材数字不入伴侣空间任何字段/回写；⑤放大自查手脚关节透视/脸发锁人/身材量感，收档缩水判不合格；⑥不合格换说法单变量重试最多额外 3 次，仍失败/硬拦截如实回写 error 不冒充；⑦近 5 条动态（私信近 5 条她发出的消息）文案查重去模板化、撞了重写；⑧回写 shootingEvidence，anchorLocked 如实填。
+共用拼装 `shootingInstruction(...)`（入参 displayName/characterId/channel=post|dm|photo/jobId/intent/postPreference/轨迹摘要/selfie 开关/lewdness 淫乱度/回写 action 与必传参数）供 triggerProactive、requestphoto、spawnDmReply 三派发点共用。指令九项：⓪淫乱度档位（lewdness 入参，清纯日常0/轻微性感25/媚惑勾人50默认/淫乱放荡75/极限淫乱100含自慰露出类行为拍摄；定衣服姿势表情文案主动行为尺度，高档不收档、低档不超档，只定尺度不改频率可见范围）；①读工作台角色卡锚点+她自己的当前基底锁人、不 OOC、贴人设/轨迹/postPreference；②searchCandidates 查高过率说法（样本>=3 优先，pending 待测不下结论，生成/被拦记账词库）；③browseResources/listResources 挑姿势服装、assemblePrompt（mode=character-card、ownCharacterId 注入锚点基底，pose/costume 槽带 externalKey/resourceId）并记录引用清单；④身材厘米数字+罩杯字母双写不缩水，数值以工作台锚点为准，身材数字不入伴侣空间任何字段/回写；⑤放大自查手脚关节透视/脸发锁人/身材量感，收档缩水判不合格；⑥不合格换说法单变量重试最多额外 3 次，仍失败/硬拦截如实回写 error 不冒充；⑦近 5 条动态（私信近 5 条她发出的消息）文案查重去模板化、撞了重写；⑧回写 shootingEvidence，anchorLocked 如实填。
 
 | action | 拍照增量契约 |
 |---|---|
