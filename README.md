@@ -29,9 +29,22 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 
 设置（声音/频率/备份）见 [prompts/settings.md](prompts/settings.md)，与工作台同步中继见 [prompts/sync.md](prompts/sync.md)，全站风格见 [prompts/style-guide.md](prompts/style-guide.md)。
 
-## 截图
+## 截图（走查实拍 2026-12-29）
 
-`screenshots/feed-card.png.b64` — 首页信息流动态卡实拍（2026-12-29，Instagram 改版前版本：深紫卡面、头像名日期、亲密好友徽标、图片待中继占位）。图片以 base64 文本入库，`base64 -d feed-card.png.b64 > feed-card.png` 还原；zip 包内含 PNG 本体。复刻 UI 以截图+style-guide 为准。
+图片以 base64 文本入库（`screenshots/*.png.b64`），还原：`base64 -d 01-home-desktop.png.b64 > 01-home-desktop.png`；zip 包内含 PNG 本体。复刻 UI 以截图+style-guide 为准。含角色名截图按空间所有者要求原样入库。
+
+| 文件 | 页面 | 版式要点 |
+| :--- | :--- | :--- |
+| `01-home-desktop.png` | 首页信息流·桌面 | Stories 圆环、动态卡纵向流、可见范围徽标、点赞评论行 |
+| `01-home-mobile.png` | 首页信息流·移动 | 手机单列、底部五项导航 |
+| `02-publish.png` | 发布 | 选账号、选图、可见范围三档（同日审计实拍） |
+| `03-dm.png` | 私信列表 | 每角色一会话（待试点占位，同日审计实拍） |
+| `03-dm-thread.png` | 私信会话 | 会话页占位（待试点，同日审计实拍） |
+| `04-profile.png` | 主页 | 头像简介、网格/精选、设置入口（同日审计实拍） |
+| `05-settings.png` | 设置 | 声音/频率/备份入口（同日审计实拍） |
+| `05-settings-frequency.png` | 设置·统一频率 | 发动态频率统一配置（同日审计实拍） |
+| `06-trajectory.png` | 生活轨迹 | 角色生活轨迹时间线 |
+| `07-notifications.png` | 通知 | 互动通知列表 |
 
 ## 文件清单
 
@@ -44,7 +57,7 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 
 **ZIP · SHA-256**
 
-`23d9514d8a78f3dfed04d4f4f3c0645121d8c8f936a4db66608eced6765eb535`
+`9719bef8aa1b299782493407cc74d84c4279a537b3a0290983f53b5395ca39d2`
 
 ## 维护约定
 
