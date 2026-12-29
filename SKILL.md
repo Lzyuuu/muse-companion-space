@@ -2,23 +2,24 @@
 
 用户要求安装、复刻、更新「伴侣空间」，或发来本仓库链接/技能包时使用。目标建出多角色 Instagram 式社交空间：每角色一账号、信息流、动态、主页、生活轨迹、私信、记忆、声线，与生图工作台（仓库 Lzyuuu/muse-drawing-workshop）靠助手中继同步。
 
-本包：SPEC.md 总规格、ACTIONS.md 数据与接口、prompts/ 分页构建说明、screenshots/ 实拍截图（base64 文本入库，解码还原）。
+本包：SPEC.md 总规格、ACTIONS.md 数据与接口、prompts/ 分页构建说明（含逐页 UI 细节）+ style-guide.md 样式指南 + visual-qa.md 截图对照验收清单、screenshots/ 实拍截图（base64 文本入库，解码还原）。
 
 ## 安装步骤
 1. 确认现状：已有伴侣空间走更新不新建第二个。
-2. 新建全栈空间「伴侣空间」，slug 自定（原版 ban-lu-kong-jian）。顶层页：首页信息流/发布/私信/主页，设置放主页内。
-3. 先读 prompts/style-guide.md 与 screenshots/ 定 UI，再逐页读 prompts/feed.md、publish.md、messages.md、profile.md、settings.md、sync.md 构建；数据与 actions 按 ACTIONS.md 同名实现；冲突时 prompts 优先于 SPEC。
+2. 新建全栈空间「伴侣空间」，slug 自定（原版 ban-lu-kong-jian）。底栏五项：首页/轨迹/发布/私信/我的主页（栏体 56px 纯图标）；通知从首页铃铛进，设置从主页齿轮进，备份面板在设置内。
+3. 先读 prompts/style-guide.md 与 screenshots/ 定 UI，照样式指南数值写界面（色值/字号/间距/圆角/底栏 56px/Stories 圆环/备份梅子粉，标【未实测】不编造）；再逐页读 prompts/feed.md、trajectory.md、publish.md、messages.md、profile.md、notifications.md、settings.md、frequency.md、backup-panel.md、sync.md，按各页「UI 细节」节自上而下逐元素构建；数据与 actions 按 ACTIONS.md 同名实现；冲突时 prompts 优先于 SPEC。
 4. 数据从空开始：不编造角色动态。用户有工作台角色时经中继同步建号，种子动态用绑定收藏导入，缺日期待补不编造。
 5. 私信未试点前只做会话列表占位，不伪造消息未读送达；声音只记档案不冒充合成；未接通开关默认关。
-6. 自检后交付：说明四页用途、怎么同步角色、怎么发第一条动态。
+6. 按 prompts/visual-qa.md 对照截图逐项验收后交付：说明五项导航与各子页用途、怎么同步角色、怎么发第一条动态；未实测项单列说明。
 
 ## 更新步骤
 保留全部账号动态记忆轨迹设置；只改界面逻辑不重建表不清数据；更新前后核对条数；改版同步本仓库 SPEC/prompts/ACTIONS 并推送，用户数据不进仓库。
 
 ## 验收清单
-- [ ] 手机优先：底部五项导航、Stories 圆环、动态卡（头像名日期/可见徽标/大图/文案/赞评）对照截图
+- [ ] 手机优先：底栏五项 56px、网页端整栏上移约 56px+同色背板（App 贴底）、Stories 圆环、通栏动态（头像名日期/可见徽标/大图/文案/赞评），按 visual-qa.md 对照截图逐项过
 - [ ] 可见范围三档发布与筛选生效，默认亲密好友
-- [ ] 每账号主页：网格/精选/共同回忆/轨迹/当前状态
+- [ ] 每账号主页：统计三格（动态/精选/回忆）、网格/精选/轨迹分段、当前状态
+- [ ] 备份面板在设置内：梅子粉、圆环倒计时、概况三格、控制卡、操作记录、历史卡，默认名「宇的备份」可改名，每晚 00:00 打包上传 Drive「宇备份」保留 7 天
 - [ ] 轨迹可推进可看，统一频率设置、每角色开关
 - [ ] 中继：applycardsync 建号、relayimage 串行校验哈希、任务回执
 - [ ] 删除写墓碑不复活；导出不含密钥；未接通项如实标注
