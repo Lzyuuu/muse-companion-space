@@ -1,0 +1,42 @@
+# 数据模型与 Actions
+
+Actions 为原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
+
+## 数据表（逻辑）
+accounts（账号/资料/状态/开关/亲密好友）、posts（动态/可见范围/来源/精选/墓碑）、likes、comments、conversations（私信会话，试点前空）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（统一频率/静默/声音/备份）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
+
+## Actions（44 个）
+| action | 语义 |
+|---|---|
+| getstate | 空间摘要：账号导航、当前状态、设置摘要、能力状态、上次中继时间 |
+| listaccounts / getaccount | 账号列表（按状态过滤）/ 单账号主页资料、可见计数、轨迹状态 |
+| updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单 |
+| setaccountstatus | 账号状态、启用与分项开关（动态/轨迹/互动/主动） |
+| listfeed / getpost | 信息流或账号网格按日期倒排筛账号精选 / 单条动态与互动摘要 |
+| createpost | 发布动态：本人或代角色，图册引用，可见范围三档 |
+| updatepost / deletepost | 编辑文案地点心情可见范围精选 / 删除写墓碑，图册原作不受影响 |
+| likepost / listlikes | 点赞取消（本人身份幂等）/ 点赞账号列表 |
+| commentpost / listcomments | 评论（评角色动态生成必回待办不伪造回复）/ 评论时间正序 |
+| collectpost | 收藏动态回图册（落中继任务） |
+| importseeds | 种子导入：dryRun 校验或逐条建帖，缺日期待补、墓碑不复活 |
+| listconversations | 私信会话列表（待试点：无消息无未读不发送） |
+| listfootprints / updatestatus | 轨迹足迹时间线 / 手动记录当前状态 |
+| getschedule / saveschedule | 生效日程（日期覆盖优先）/ 保存模板或覆盖校验不重叠 |
+| advancetrajectory | 按日程推进轨迹（自动受统一开关约束） |
+| rewriteaday | 邀约改写今天后续日程，生成共同回忆候选 |
+| runcompanioncheck | 手动检查：按开关推进轨迹生成待办，不派私信 |
+| listmemories / addmemory | 记忆列表（私有/共享/候选）/ 新增记忆或候选 |
+| reviewmemory / updatememory / deletememory | 确认拒绝候选 / 修订回待确认 / 删除写墓碑 |
+| getvoicestate / addvoice | 声线档案与绑定 / 新增声线档案只记不合成 |
+| updatevoice / deletevoice / setcurrentvoice | 更新元数据 / 停用解绑 / 绑定当前声线（只能选自己的） |
+| getsettings / savesettings | 读全局设置 / 保存，未接通项不能冒充启用 |
+| exportdata / importdata | 导出备份 JSON（不含密钥母卡原文）/ 导入先预检墓碑优先恢复后自动开关全关 |
+| applycardsync | 中继写入卡同步：建号/更新/归档按 characterId 映射 |
+| relayimage | 中继图片本体 workId+sha256+base64，校验哈希幂等，可选设头像，须串行 |
+| listpending / completejob / retryjob | 待处理中继任务 / 回执完成 / 失败重试原去重键排队 |
+| requestsync | 请求中继同步角色卡（只落任务） |
+| requestphoto / recordphotoresult | 请求新拍落任务不发空动态 / 回填新拍结果或错误 |
+| requestwriteback | 请求成长记忆回写母卡（确认后才写） |
+
+## 中继约定
+跨空间无直读：助手读工作台→调 applycardsync/relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook 每分钟查变化，没活静默，有活唤醒搬运。

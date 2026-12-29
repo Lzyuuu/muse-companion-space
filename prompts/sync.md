@@ -1,0 +1,2 @@
+# 同步中继
+与工作台无直读，助手中继：applycardsync按characterId建号更新归档（白名单字段，身材骨架口令路径不同步）；relayimage串行中继图片本体校验sha256幂等可设头像；listpending领任务completejob回执retryjob重试；requestsync/requestphoto/requestwriteback只落任务。守门hook每分钟查变化没活静默。界面显示上次同步时间。

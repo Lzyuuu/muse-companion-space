@@ -1,0 +1,4 @@
+name: companion-space
+version: 1.0.0
+description: 伴侣空间复刻包：多角色Instagram式社交空间规格、分页构建说明、actions与实拍截图
+entry: SKILL.md
