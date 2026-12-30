@@ -60,3 +60,9 @@
 - [ ] eventSnapshot：无 eventId 角色动态读回非 null 非全空；旧帖抽查 caption/imageRef/visibility/eventSnapshot 不变、无证据旧帖不补造
 - [ ] requestphoto 真派发 spawn+recordphotoresult 回写，selfie 关闭拒绝；dm 纯文字无 mediaId 照常；本人代发无证据照常成功
 - [ ] 文案查重：近5条雷同被标记 similarToPostId（Jaccard>=0.6）只标记不拒绝；身材数字在伴侣空间任何字段查不到
+
+## 主动找你强制技能与证据门槛（2026-12-30，现行）
+- [ ] companion_proactive 已装为 custom skill，三派发点 shootingInstruction 写明先读该技能与专业生图
+- [ ] 证据缺一打回逐项试：分别去掉 assemblyId、pose/costume 任一真标题引用、matchesImage、lexiconTrial、自查任一项、anchorLocked、captionDedup，主动带图回写均被拒且零写入并返回缺项；齐全才成功、verified=true
+- [ ] retries/degradeSteps 不对齐被拒：retries=0 带退档链、retries<退档步数、degradeSteps 非严格递减或不低于目标档均打回
+- [ ] manual/纯文字/旧帖不受门槛影响；身材收档同档重试不退档保发

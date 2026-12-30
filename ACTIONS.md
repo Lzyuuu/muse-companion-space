@@ -116,3 +116,15 @@ shootingEvidence 白名单结构（sanitizeShootingEvidence：先 stripForbidden
 {"anchorLocked":true,"anchorRef":{"characterId":3,"masterVersion":12,"baseWorkId":60},"photoLewdness":100,"chatLewdness":50,"degradeSteps":[75,50],"resourceRefs":[{"kind":"pose","externalKey":"pose-real-key","resourceId":null,"title":"真选姿势名"},{"kind":"costume","externalKey":"costume-real-key","resourceId":123,"title":"真选服装名"}],"resourceSelection":{"browsed":true,"assembled":true,"pose":{"externalKey":"pose-real-key","resourceId":null,"title":"真选姿势名"},"costume":{"externalKey":"costume-real-key","resourceId":123,"title":"真选服装名"},"matchesImage":true},"selfCheck":{"handsFeetOk":true,"perspectiveOk":true,"identityOk":true,"bodyVolumeOk":true,"note":"一句话自查结论"},"retries":2,"captionDedup":{"checkedAgainst":5,"similarToPostId":null,"rewritten":true},"verified":true}
 ```
 只存布尔/引用 id/计数/短注；anchorRef 只许 characterId/masterVersion/baseWorkId；身材数字/骨架/口令/路径/提示词原文一律剥离不入伴侣空间。verified 服务端判定不信任传入：anchorLocked=true 且 selfCheck 四项全 true 且 resourceRefs 非空且 captionDedup.checkedAgainst>=1 且 resourceSelection 齐全（browsed/assembled 均 true、pose/costume 两槽真选并与 resourceRefs 对应、占位不算）且 matchesImage=true 才 true；缺失/占位/未对图 verified=false 并注明原因，退档保发本身不判未核验（degradeSteps 如实保留）。实际生效发图档=degradeSteps 末值或 photoLewdness。旧帖/旧消息缺字段不补造 verified。相关 action description 同步写明全流程派发、证据结构、verified 判定、未核验标记、身材数字不入伴侣空间；不新增不改名不删 action。
+
+## 主动找你强制技能与证据门槛契约（2026-12-30，现行）
+
+派发（triggerProactive/requestphoto/spawnDmReply 的 shootingInstruction）文本必须写明：执行前先读 custom skill `companion_proactive`（仓库副本 `skills/companion_proactive/SKILL.md`）与专业生图，没读不许派发/生图/回写；主动动态/主动私信/私信发图/新拍素材只走该入口。
+
+shootingEvidence 白名单新增字段：`resourceSelection.assemblyId`（字符串，assemblePrompt 组装回执标识）、`lexiconTrial{recorded,projectId,candidateId,trialId}`（词库试次记录回执，只存布尔与 id）。其余白名单/清洗/身材数字不入伴侣空间不变。
+
+退档口径（统一，2026-12-30 现行）：被拦先判输入拦截还是出图拦截，按词库换说法、单变量真试生成；每次尝试如实计入 `retries` 并当次记词库试次。当前发图档内换说法仍不行，才逐档降发图尺度 100→75→50→25→0（起始档以下依次退），每退一档必须在该档真试生成，聊天档文案语气不变；某档成功即按该档发送保发、不宣称达到原档，最低档仍失败才回写失败。`degradeSteps` 按顺序记每次真退到的档（如 [75,50]，未退档 []），且必须与 `retries` 对齐：退档链非空则 retries>=len(degradeSteps)，retries=0 时 degradeSteps 必须为 []，degradeSteps 严格递减且均低于目标 photoLewdness；禁止预判降档（未真试就降）、禁止 retries 记 0 却写退档链。全部额外重试上限 30。身材收档/缩水判不合格不走退档保发：在同档换服装/构图重试身材量感，不许降档凑数发送。
+
+证据门槛（缺一打回，2026-12-30 现行，覆盖此前「自发带图无证据标未核验照发」对新主动带图的处理）：主动动态/主动私信带图/私信发图/新拍素材回写时，`shootingEvidence` 必须同时齐全——①组装回执 `resourceSelection.assemblyId` 非空（工作台 assemblePrompt 真组装返回的回执标识）；②资源引用两类真标题：`resourceRefs` 同时含 pose 与 costume 真选条目（真标题、非占位/泛称），`resourceSelection.pose/costume` 与之对应且 `matchesImage=true`（引用与成图一致）；③词库试次记录 `lexiconTrial={recorded:true,projectId,candidateId,trialId}`（本次生成/被拦已当次记入工作台词库，id 以工作台回执为准）；④`retries` 与 `degradeSteps` 对齐（见退档口径）；⑤自查四项 `selfCheck` 全 true（含身材量感 bodyVolumeOk）且 `anchorLocked=true`、文案查重 `captionDedup.checkedAgainst>=1`。任一缺失/占位/不对齐，服务端拒绝本次发帖/发图回写并返回缺项原因（不建帖、不落带图消息、不标 job 成功），执行者补齐证据或重做后再交，不拿缩水图/旧图冒充合格。verified 仍服务端判定，齐全才 true。旧帖/旧消息不回填不追溯；本人代发/manual、纯文字私信不受门槛影响。
+
+落点：createpost（角色自发带图）、recordproactiveresult（post/dm 带图）、recordmessageresult（带 mediaId）、recordphotoresult（成功回写）共用同一证据门槛校验函数；不齐返回错误并列缺项、零写入（不建帖/不落消息/job 不标成功），执行者补齐或重做。manual/本人代发、纯文字、旧数据不追溯。不新增不改名 action。

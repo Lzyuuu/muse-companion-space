@@ -2,11 +2,11 @@
 
 用户要求安装、复刻、更新「伴侣空间」，或发来本仓库链接/技能包时使用。目标建出多角色 Instagram 式社交空间：每角色一账号、信息流、动态、主页、生活轨迹、私信、记忆、声线，与生图工作台（仓库 Lzyuuu/muse-drawing-workshop）靠助手中继同步。
 
-本包：SPEC.md 总规格、ACTIONS.md 数据与接口、prompts/ 分页构建说明（含逐页 UI 细节）+ style-guide.md 样式指南 + visual-qa.md 截图对照验收清单、screenshots/ 实拍截图（base64 文本入库，解码还原）。
+本包：SPEC.md 总规格、ACTIONS.md 数据与接口、prompts/ 分页构建说明（含逐页 UI 细节）+ style-guide.md 样式指南 + visual-qa.md 截图对照验收清单、screenshots/ 实拍截图（base64 文本入库，解码还原）、skills/companion_proactive/ 主动找你强制技能副本（SKILL.md+skill.yaml，装为 custom skill）。
 
 ## 备份已拆出
 
-复刻和更新以仓库 `main` 现行规格为准。`dist/` 旧包仍含拆分前说明。[backup-panel.md](prompts/backup-panel.md) 只说明拆分边界，不作为伴侣页面构建。梅子粉圆环面板、控制、定时任务和备份回执归独立空间「Muse备份」（`musebei-fen`，仅主人、不共享）。安装伴侣空间时无需创建或修改该空间。
+复刻和更新以仓库 `main` 现行规格为准。`dist/` 技能包已于 2026-12-30 按现行规格重打包（含 companion_proactive 技能副本）。[backup-panel.md](prompts/backup-panel.md) 只说明拆分边界，不作为伴侣页面构建。梅子粉圆环面板、控制、定时任务和备份回执归独立空间「Muse备份」（`musebei-fen`，仅主人、不共享）。安装伴侣空间时无需创建或修改该空间。
 
 ## 安装步骤
 1. 确认现状：已有伴侣空间走更新不新建第二个。
@@ -59,3 +59,9 @@
 - [ ] 文案查重：派发事前近 5 条查重重写，服务端 bigram Jaccard>=0.6 标记 similarToPostId 只标记不拒绝
 - [ ] requestphoto 真派发：落 job 后 spawn、dedupeKey=photo/<jobId>、回写 recordphotoresult 带证据，spawn 失败如实 failed；selfie 关闭仍拒绝；dm 纯文字不带 mediaId 照常落消息
 - [ ] 身材数字不入伴侣空间：同步白名单、证据、帖子/消息/ job 字段均无三围身高体重罩杯等数字
+
+## 主动找你强制技能验收（2026-12-30，现行）
+- [ ] `skills/companion_proactive/` 已装为 custom skill `companion_proactive`；shootingInstruction 三派发点文本均写明执行前先读该技能与专业生图，没读不派发/生图/回写
+- [ ] 证据门槛缺一打回：主动带图回写缺 assemblyId/两类真标题资源引用/matchesImage/lexiconTrial 词库试次/自查四项/anchorLocked/文案查重任一项，服务端拒绝且零写入并返回缺项；齐全才建帖/落消息/标 job 成功，verified 服务端判定
+- [ ] 退档口径：被拦先判输入/出图、换说法单变量真试并记 retries+词库试次，逐档 100→75→50→25→0 每档真试，degradeSteps 与 retries 对齐（retries=0 则 degradeSteps=[]、退档链非空则 retries>=步数），禁止预判降档；身材收档同档换服装/构图重试、不退档保发凑数
+- [ ] manual/本人代发、纯文字私信、旧帖旧消息不受证据门槛追溯
