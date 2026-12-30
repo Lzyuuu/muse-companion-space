@@ -1,14 +1,14 @@
 # 数据模型与 Actions
 
-基础 Actions 来自原版空间实测清单（2026-12-29 artifact.list_actions），名称小写无空格。复刻时同名实现。
+基础 Actions 以 2026-12-29 原版实测清单为底，已按 2026-12-30 备份拆分结果更新。复刻时按下表同名实现，名称小写无空格。
 
 ## 数据表（逻辑）
-accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，每角色一会话；消息含排队/送达真实状态）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/备份/同步）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
+accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆照/相册头像）、posts（动态/可见范围 visibility 原权限字段保留、展示合并去分档标签/来源/精选/墓碑；取消本人发布、旁聊代发 publishRequestId/sourceKey 去重）、likes、comments、conversations（私信会话，每角色一会话；消息含排队/送达真实状态）、memories（私有/共享/候选/墓碑）、schedules（周模板/日期覆盖）、footprints（足迹）、statuses（当前状态）、voices（声线档案/绑定）、settings（只在「我的」里进入、一级常显、按角色整组+全局项：主动找你/声线/账号开关/规则偏好/静默/声音/同步与维护）、jobs（中继任务/去重键/回执）、images（workId+sha256 图片本体）、sync_log（卡同步映射/上次中继）。
 
-## 基础 Actions（原清单）
+## 基础 Actions（伴侣空间）
 | action | 语义 |
 |---|---|
-| getstate | 空间摘要：账号导航、当前状态、设置摘要、能力状态、上次中继时间 |
+| getstate | 空间摘要：账号导航、当前状态、设置摘要、能力状态、上次中继时间。不返回 `backupPanel` |
 | listaccounts / getaccount | 账号列表（按状态过滤）/ 单账号主页资料、可见计数、轨迹状态 |
 | updateprofile | 编辑显示名/用户名/简介/头像引用/亲密好友名单（「编辑资料」二级菜单内选相册头像，本人只设单个我的定妆照） |
 | setaccountstatus | 账号状态、启用与分项开关（动态/轨迹/互动/主动） |
@@ -29,15 +29,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | reviewmemory / updatememory / deletememory | 确认拒绝候选 / 修订回待确认 / 删除写墓碑 |
 | getvoicestate / addvoice | 声线档案与绑定 / 新增声线档案只记不合成 |
 | updatevoice / deletevoice / setcurrentvoice | 更新元数据 / 停用解绑 / 绑定当前声线（只能选自己的） |
-| getsettings / savesettings | 读设置 / 保存：设置只在「我的」里进入、一级常显、按角色整组（主动找你/声线/账号开关/规则偏好）+全局项（声音/静默默认/备份/同步），未接通项不能冒充启用 |
-| exportdata / importdata | 导出备份 JSON（不含密钥母卡原文）/ 导入先预检墓碑优先恢复后自动开关全关 |
-| getpanel | 备份面板只读：设置/备份记录/操作记录 |
-| runbackupnow / syncnow | 立即备份/同步核对：落任务由助手执行，不伪造结果 |
-| setautobackup / updateschedule | 开关每晚自动备份 / 改时间保留天数，改后读回实际状态核对 |
-| addmanualrecord / updatebackupnote / deleterecord / trashbackup | 补录记录 / 改备注 / 删记录（不删文件）/ 清理这份（删除前问用户） |
-| renamebackup / recordrenameresult | 备份改名：面板标题与 Drive 文件夹一起改，派活按文件夹 id 改名；回调写回真实结果，失败标红不假装，同名保存不派活 |
-| recordbackupresult / recordsyncresult / recordcontrolresult / recordtrashresult | agent 回调写回备份/同步/控制/清理真实结果，更新同一轮 pending |
-| seedinitialdata | 首次写入已核实备份现状，已有数据不动 |
+| getsettings / savesettings | 读设置 / 保存：设置只在「我的」里进入、一级常显、按角色整组（主动找你/声线/账号开关/规则偏好）+全局项（声音/静默默认/同步与维护），未接通项不能冒充启用。读写均不含备份字段 |
 | applycardsync | 中继写入卡同步：建号/更新/归档按 characterId 映射 |
 | relayimage | 中继图片本体 workId+sha256+base64，校验哈希幂等，可选设头像，须串行 |
 | listpending / completejob / retryjob | 待处理中继任务 / 回执完成 / 失败重试原去重键排队 |
@@ -45,12 +37,25 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | requestphoto / recordphotoresult | 请求新拍落任务不发空动态 / 回填新拍结果或错误 |
 | requestwriteback | 请求成长记忆回写母卡（确认后才写） |
 
+## 数据源与恢复（仅主人，无界面入口）
+
+伴侣空间（`ban-lu-kong-jian`）只保留以下四项相关接口，服务端逐项校验主人身份。设置页和其他页面均不提供手动导出、导入或恢复入口。
+
+| action | 用途与约束 |
+|---|---|
+| exportdata | 只读导出伴侣数据 JSON，覆盖生活层对象，排除密钥和母卡原文 |
+| getbackupmanifest | 只读获取清单，列出对象计数、媒体哈希和缺失项 |
+| restorerehearsal | 在隔离环境只读预演恢复，不写入现有数据 |
+| importdata | 导入前先预检，墓碑优先。恢复后自动开关全关，外发任务不重放 |
+
+原 16 个备份控制 actions 已注销，旧备份数据已清理，不重建控制表或初始化记录。面板、调度和备份回执只归独立空间「Muse备份」（`musebei-fen`，仅主人、不共享），详见 [拆分说明](prompts/backup-panel.md)。
+
 ## 中继约定
 跨空间无直读：助手读工作台→调 applycardsync 同步角色账号/人设核心、按明确需要调 relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook `companion-relay-gate` 每分钟查变化，没活静默，有活唤醒处理，铁律不自动建帖：动态角色自发、收藏不自动同步动态，图册是制作成果库、收藏图仅作候选素材、挑图发也要重新包装，现有动态保留不动。
 
 主动找你 actions：getproactive（读单/全部角色黏人档位/双淫乱度 photoLewdness 发图档与 chatLewdness 聊天档五档及各自 Label/Desc、旧 lewdness=photoLewdness 兼容回值与 due；旧单值 lewdness 首次读时同值迁移双档、缺失双双50、迁移幂等不覆盖已分调双档）、updateproactive（保存黏人档位/双淫乱度 photoLewdness+chatLewdness 各 0-100 五档默认50、只传旧 lewdness 时双档同值写入/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
 
-## C1-C13 新增 actions（2026-12-29，含既有共 122 个）
+## C1-C13 生活层 actions
 | 范围 | actions |
 |---|---|
 | C1 衣橱 | listoutfits / saveoutfit / archiveoutfit / markpraised / togglefavoriteoutfit / setcurrentoutfit |
@@ -63,9 +68,10 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | C8 偏好 | geteffectivepreferences / savepreferences / resetpreferenceoverride |
 | C9 声线 | previewvoice / bindvoice / playmessagevoice / recordvoiceaudio |
 | C10 主动 | 沿用 getproactive/updateproactive/requestproactivenow/recordproactiveresult/runproactivecheck，增 channel/busyUntil/冷却/日额度校验 |
-| C11 回执 | upsertreceipt / listreceipts / markreceiptread |
+| C11 回执 | upsertreceipt / listreceipts / markreceiptread（不再接收或返回 `backup` 类型） |
 | C12 同步 | getsyncmaintenance / recordsyncmaintenance（applycardsync 剥禁传字段、旧版本跳过） |
-| C13 备份 | getbackupmanifest / restorerehearsal / getlifedata（exportdata/importdata 覆盖生活层） |
+| 生活数据查询 | getlifedata（伴侣业务接口） |
+| C13 数据源与恢复 | 见上方「数据源与恢复」四项接口，仅主人可用，无界面入口 |
 
 ## 私信与状态增量契约
 
@@ -88,7 +94,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | messages | 会话摘要、消息状态、回复和私信未读 |
 | memories | 回忆、候选、故事与关联媒体 |
 | settings | 角色与全局设置、渠道、声线、规则和偏好 |
-| notifications | 铃铛通知、任务回执、同步与备份面板 |
+| notifications | 铃铛通知、任务回执、工作台同步状态 |
 
 共享视图订阅各自依赖。私信已读只改 messages，改头像只改 accounts，发动态且生成通知才同时改 feed 和 notifications。关联媒体更新也推进实际引用内容发生变化的切片。客户端流程见 prompts/sync.md。
 
