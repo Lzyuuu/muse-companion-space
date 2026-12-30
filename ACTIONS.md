@@ -128,3 +128,22 @@ shootingEvidence 白名单新增字段：`resourceSelection.assemblyId`（字符
 证据门槛（缺一打回，2026-12-30 现行，覆盖此前「自发带图无证据标未核验照发」对新主动带图的处理）：主动动态/主动私信带图/私信发图/新拍素材回写时，`shootingEvidence` 必须同时齐全——①组装回执 `resourceSelection.assemblyId` 非空（工作台 assemblePrompt 真组装返回的回执标识）；②资源引用两类真标题：`resourceRefs` 同时含 pose 与 costume 真选条目（真标题、非占位/泛称），`resourceSelection.pose/costume` 与之对应且 `matchesImage=true`（引用与成图一致）；③词库试次记录 `lexiconTrial={recorded:true,projectId,candidateId,trialId}`（本次生成/被拦已当次记入工作台词库，id 以工作台回执为准）；④`retries` 与 `degradeSteps` 对齐（见退档口径）；⑤自查四项 `selfCheck` 全 true（含身材量感 bodyVolumeOk）且 `anchorLocked=true`、文案查重 `captionDedup.checkedAgainst>=1`。任一缺失/占位/不对齐，服务端拒绝本次发帖/发图回写并返回缺项原因（不建帖、不落带图消息、不标 job 成功），执行者补齐证据或重做后再交，不拿缩水图/旧图冒充合格。verified 仍服务端判定，齐全才 true。旧帖/旧消息不回填不追溯；本人代发/manual、纯文字私信不受门槛影响。
 
 落点：createpost（角色自发带图）、recordproactiveresult（post/dm 带图）、recordmessageresult（带 mediaId）、recordphotoresult（成功回写）共用同一证据门槛校验函数；不齐返回错误并列缺项、零写入（不建帖/不落消息/job 不标成功），执行者补齐或重做。manual/本人代发、纯文字、旧数据不追溯。不新增不改名 action。
+
+## 转盘/待发池/生活计划 actions（2026-12-30）
+runproactivecheck（转盘tick，args force/dryRun/seed/manualRefill）、getproactivescheduler、updateproactivescheduler、addtoproactivepool（槽位绑定+证据门槛+去重）、listproactivepool、requestproactivebatch、recordproactivebatchresult、savelifeplan、getlifeplan。详见 SPEC「全局转盘 + 生活槽位待发池 + 凌晨规划」。
+
+- `deletecharacteraccount`（仅主人，confirm=true）：彻底删除角色账号及伴侣空间内全部关联数据并写墓碑防同步复活，幂等；显式 explicitRestore 才可重建。
+
+## 协作者动作权限（2026-12-30 定稿）
+全部 143 个动作中仅 getbackupmanifest、exportdata、importdata、restorerehearsal、deletecharacteraccount 五项 owner-only（ctx.viewer.isOwner===true 校验，非主人拒绝「仅空间主人可用」）；其余 138 个日常动作协作者可运行，无主人校验。
+
+- 五项 owner-only 校验为 handler 首行直写 `ctx.viewer && ctx.viewer.isOwner === true`，非主人拒绝「仅空间主人可用」；平台静态检查暂未识别，运行时实测拒绝。
+
+## 核心动作字段级说明（2026-12-30 补）
+- runproactivecheck {dryRun?:bool, force?:bool} → {dispatched, nextRoundAt, batchJob?}；连续调用不重复抽取。
+- addtoproactivepool {accountId, jobId(必填), mediaId, slotDate, slotStart, slotEnd, planVersion, caption...} → 单批累计>6 拒绝；无 jobId 返回 jobIdRequired。
+- savelifeplan {accountId, date, slots[]} → {planVersion}，同内容 deduped 不升版。
+- deletecharacteraccount {accountId, confirm:true} 仅主人，幂等，写墓碑。
+- getbackupmanifest/exportdata/importdata/restorerehearsal 仅主人，非主人拒绝「仅空间主人可用」。
+- createpost {accountId, mediaId, caption, publishRequestId/sourceKey 去重} 本人账号拒绝。
+- runsync {} 服务端拉图，间隔门控；setsyncinterval {intervalMinutes:1|5|15|30|60}。

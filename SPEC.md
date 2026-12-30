@@ -153,3 +153,31 @@ eventSnapshot 非空：createpost 有 eventId 且事件有 snapshot 时用事件
 退档口径（统一，2026-12-30 现行）：被拦先判输入拦截还是出图拦截，按词库换说法、单变量真试生成；每次尝试如实计入 `retries` 并当次记词库试次。当前发图档内换说法仍不行，才逐档降发图尺度 100→75→50→25→0（起始档以下依次退），每退一档必须在该档真试生成，聊天档文案语气不变；某档成功即按该档发送保发、不宣称达到原档，最低档仍失败才回写失败。`degradeSteps` 按顺序记每次真退到的档（如 [75,50]，未退档 []），且必须与 `retries` 对齐：退档链非空则 retries>=len(degradeSteps)，retries=0 时 degradeSteps 必须为 []，degradeSteps 严格递减且均低于目标 photoLewdness；禁止预判降档（未真试就降）、禁止 retries 记 0 却写退档链。全部额外重试上限 30。身材收档/缩水判不合格不走退档保发：在同档换服装/构图重试身材量感，不许降档凑数发送。
 
 证据门槛（缺一打回，2026-12-30 现行，覆盖此前「自发带图无证据标未核验照发」对新主动带图的处理）：主动动态/主动私信带图/私信发图/新拍素材回写时，`shootingEvidence` 必须同时齐全——①组装回执 `resourceSelection.assemblyId` 非空（工作台 assemblePrompt 真组装返回的回执标识）；②资源引用两类真标题：`resourceRefs` 同时含 pose 与 costume 真选条目（真标题、非占位/泛称），`resourceSelection.pose/costume` 与之对应且 `matchesImage=true`（引用与成图一致）；③词库试次记录 `lexiconTrial={recorded:true,projectId,candidateId,trialId}`（本次生成/被拦已当次记入工作台词库，id 以工作台回执为准）；④`retries` 与 `degradeSteps` 对齐（见退档口径）；⑤自查四项 `selfCheck` 全 true（含身材量感 bodyVolumeOk）且 `anchorLocked=true`、文案查重 `captionDedup.checkedAgainst>=1`。任一缺失/占位/不对齐，服务端拒绝本次发帖/发图回写并返回缺项原因（不建帖、不落带图消息、不标 job 成功），执行者补齐证据或重做后再交，不拿缩水图/旧图冒充合格。verified 仍服务端判定，齐全才 true。旧帖/旧消息不回填不追溯；本人代发/manual、纯文字私信不受门槛影响。
+
+## 第二期（2026-12-30）协议v4
+归属投影冻结/主动事件eventKey去重与配额账本/DM归属领取与摘要回写。详见工作台getprotocol v4。
+
+## 全局转盘 + 生活槽位待发池 + 凌晨规划（2026-12-30）
+黏人度只作转盘权重（权重=黏人度×距上次发帖时长系数1~4倍），不再各自频率。runproactivecheck 每10分钟 tick（🟢），到随机间隔（默认45–90分钟）才真抽：默认时段08:00–23:00与角色时段取交集、80%抽1人20%抽2人、全局日上限14、单角色冷却≥3小时/日上限3，参数全部在设置「全局主动调度」面板可调（getproactivescheduler/updateproactivescheduler 持久化）。
+生活计划先行：每角色真实生活节律（起床/三餐/通勤上班/午餐/下午/下班/晚餐/洗澡/睡前，工作日周末、职业不同）。凌晨规划 cron companion-night-life-plan（默认00:30 Asia/Shanghai、🔴每天1次、一次规划七位）结合人设/职业/爱好/地点/倾向/双淫乱度/昨日状态输出结构化槽位，savelifeplan 落空间，可顺手预生成上午/白天优先槽位素材总上限6；规划失败服务端兜底模板（lifePlanTemplate）生成基础计划。服务端白天推进 lifeState 与轨迹足迹（🟢）。
+待发池 proactivePool：池项必须绑定生活槽位 slot{slotId,date,start,end,kind,activity,place,outfit,light,mood}，含图+文案+地点+心情+完整拍摄证据，状态 ready/used/expired，每角色目标3条、剩0–1缺货、3天或槽位错过过期。转盘只发布与当前时间/槽位匹配（±宽限45分钟）的池项，同一 mutate 原子领取（ready→used+建帖，sourceKey=pool/<poolId> 防重复）零Agent唤醒；不匹配绝不凑数。池空/缺货只派一个批量补货任务（kind=proactiveBatch，pending去重）一次唤醒：先发到点匹配条，再按未来24–72小时槽位缺口补池，总上限6，七位本侧补（珍珠/柳如烟生成代劳，配置人设归岬奈奈美/凪光），单条被拦退档不连坐，证据门槛不变。入池 addtoproactivepool、回写 recordproactivebatchresult、手动 requestproactivebatch、读池 listproactivepool、读计划 getlifeplan。
+私信单独小池单独计数：每天转盘抽1–2人、每轮至多1条，池有匹配项服务端直接落线程零唤醒，池空并入同一批量任务。
+设置UI：全局设置加转盘面板（参数、凌晨规划开关/时间、每角色池数量/槽位覆盖/当前状态/今日计划、手动触发一轮/手动补池）。不动同步面板与备份owner-only。requestproactivenow 单人手动触发保留。
+
+## 彻底删除角色账号（2026-12-30）
+- 新增 owner-only 动作 `deletecharacteraccount {accountId, confirm:true}`：彻底删除该角色在伴侣空间内的账号、动态及评论点赞回执、私信线程/消息/指派、轨迹足迹、生活计划、待发池、主动事件/配额、记忆/故事/生活层关联/声线/相册关联、归属投影与待处理中继事务，并清理 closeFriendIds 等引用；本人账号不可删；重复调用幂等返回 alreadyDeleted。
+- 删除写最小墓碑（characterId/accountId/删除时间/原因）；applycardsync、requestsync、importseeds、importdata、runsync、createtransaction、setownershipprojection 例行路径不得复活已删角色，只有显式 explicitRestore 才可重建。墓碑不出现在用户可见列表。
+- 只删伴侣空间内数据：不删生图工作台图册原图、Drive 基底/提交文件、本地缓存与迁移包。
+- 2026-12-30 已用该动作彻底删除柳如烟 char-8（账号8→7含本人、动态39→31，含雪妮同期新增1条；其他六位 postCount 不变）。
+
+## 协作者动作权限（2026-12-30 定稿）
+日常操作全部对协作者（岬奈奈美、凪光）放开：读、写、点赞评论、私信、配置、同步、转盘、待发池、生活计划、事务队列等 138 个动作均可运行。唯独备份相关与删账号五项仅主人，执行前校验 ctx.viewer.isOwner===true，非主人统一拒绝「仅空间主人可用」：getbackupmanifest、exportdata、importdata、restorerehearsal、deletecharacteraccount。定时空间动作与中继回调以主人身份运行不受影响。
+
+- 五项主人校验实现形式：每个 handler 首行直写 `if (ctx.viewer && ctx.viewer.isOwner === true)` 放行、else 抛「仅空间主人可用」，无 helper、无中间变量、无可选链。沙盒非主人实测五项拒绝、日常写放行；平台静态检查暂仍未识别该校验（已试四种直写形式），以运行时拒绝为准。
+
+## 2026-12-30 晚进展（现行，覆盖上文冲突处）
+- 底栏定版：首页 / 伴侣 / 私信 / 我的（带文字标签），发布入口整个去掉，无发布页；prompts/publish.md 仅保留 createpost 服务端契约，UI 三步发布已废弃。
+- 角色六位（柳如烟已彻底删除：账号/动态/私信/轨迹/待发池全删+墓碑防复活，deletecharacteraccount 仅主人幂等）。
+- 权限定稿：日常操作全放开（看/点赞/评论/私信/改配置/手动同步）；仅备份四项 getbackupmanifest/exportdata/importdata/restorerehearsal 与 deletecharacteraccount 仅主人，handler 首行直写 isOwner 校验；平台静态检查不认直写形式仍提示未校验，运行时非主人实测拒绝。
+- 转盘/待发池/生活计划 P0/P1 修复：调度配置原地持久化、nextRoundAt 落库；低库存/错配/夜间零唤醒，只有抽中者有效池真空且营业时段才派一个批量补货；状态串行锁+CAS+批次去重；补货只入池不重抽不直接发；槽位严格同日时间窗+生活状态+计划版本校验；入池必填 jobId、单批上限6、poolTarget 软目标；私信查生活许可/忙碌/最近对话；凌晨00:30规划服务端开关门。
+- 截图说明：screenshots/ 多为 2026-12-29 及更早帧，底栏/发布/设置以本文文字为准，待补拍。
