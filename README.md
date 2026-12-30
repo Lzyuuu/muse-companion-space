@@ -95,4 +95,4 @@ https://raw.githubusercontent.com/Lzyuuu/muse-companion-space/main/dist/companio
 
 ## 伴侣拍照原则（2026-12-29，现行）
 
-角色动态/私信带图走共用 `shootingInstruction` 八项：锚点+基底锁人不 OOC 贴轨迹倾向、词库高过率说法、资源库姿势服装引用组装、身材厘米+罩杯双写不缩水（身材数字只在工作台/提示词、不入伴侣空间）、放大自查收档判不合格、重试最多额外 3 次、近 5 条文案查重、回写 shootingEvidence。证据白名单清洗（只存布尔/引用 id/计数/短注），verified 服务端判定，自发带图无证据如实标「未核验」；createpost eventSnapshot 永不为空；requestphoto 真派发 spawn agent 回写 recordphotoresult，不再只落待办。详见 SPEC.md「伴侣拍照原则」与 ACTIONS.md「伴侣拍照证据与派发契约」。
+每角色双淫乱度滑杆：发图档 photoLewdness 管拍照尺度、聊天档 chatLewdness 管语气文案，旧单值 lewdness 同值迁移双档（缺失双双50）。角色动态/私信带图走共用 `shootingInstruction` 九项（含第0项双档）：锚点+基底锁人不 OOC 贴轨迹倾向、词库高过率说法、资源真选强校验（真调 browseResources+assemblePrompt、resourceSelection 两槽齐全且 matchesImage 对图才算、占位不算）、身材厘米+罩杯双写不缩水（身材数字只在工作台/提示词、不入伴侣空间）、放大自查收档判不合格、被拦换说法重试逐档降发图尺度 100→75→50→25→0 退档保发（degradeSteps 记录、retries 上限30）、近 5 条文案查重、回写 shootingEvidence。证据白名单清洗（只存布尔/引用 id/计数/短注），verified 服务端判定（resourceSelection 齐全+matchesImage 才 verified），自发带图无证据如实标「未核验」；createpost eventSnapshot 永不为空；requestphoto 真派发 spawn agent 回写 recordphotoresult，不再只落待办。详见 SPEC.md「每角色双淫乱度」「伴侣拍照原则」与 ACTIONS.md「伴侣拍照证据与派发契约」。

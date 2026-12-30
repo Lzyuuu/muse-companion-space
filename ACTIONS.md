@@ -48,7 +48,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 ## 中继约定
 跨空间无直读：助手读工作台→调 applycardsync 同步角色账号/人设核心、按明确需要调 relayimage 写伴侣空间；反向任务经 listpending 领取、completejob 回执。relayimage 必须串行，哈希不符拒绝。守门 hook `companion-relay-gate` 每分钟查变化，没活静默，有活唤醒处理，铁律不自动建帖：动态角色自发、收藏不自动同步动态，图册是制作成果库、收藏图仅作候选素材、挑图发也要重新包装，现有动态保留不动。
 
-主动找你 actions：getproactive（读单/全部角色黏人档位/淫乱度 lewdness 五档与 due）、updateproactive（保存黏人档位/淫乱度 lewdness 0-100 五档默认50/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
+主动找你 actions：getproactive（读单/全部角色黏人档位/双淫乱度 photoLewdness 发图档与 chatLewdness 聊天档五档及各自 Label/Desc、旧 lewdness=photoLewdness 兼容回值与 due；旧单值 lewdness 首次读时同值迁移双档、缺失双双50、迁移幂等不覆盖已分调双档）、updateproactive（保存黏人档位/双淫乱度 photoLewdness+chatLewdness 各 0-100 五档默认50、只传旧 lewdness 时双档同值写入/开关/时段/四开关/嘱咐）、requestproactivenow（手动或定时触发一次）、recordproactiveresult（执行结果回调）、runproactivecheck（定时检查到点触发）。
 
 ## C1-C13 新增 actions（2026-12-29，含既有共 122 个）
 | 范围 | actions |
@@ -94,7 +94,7 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 
 ## 伴侣拍照证据与派发契约（2026-12-29，现行）
 
-共用拼装 `shootingInstruction(...)`（入参 displayName/characterId/channel=post|dm|photo/jobId/intent/postPreference/轨迹摘要/selfie 开关/lewdness 淫乱度/回写 action 与必传参数）供 triggerProactive、requestphoto、spawnDmReply 三派发点共用。指令九项：⓪淫乱度档位（lewdness 入参，清纯日常0/轻微性感25/媚惑勾人50默认/淫乱放荡75/极限淫乱100含自慰露出类行为拍摄；定衣服姿势表情文案主动行为尺度，高档不收档、低档不超档，只定尺度不改频率可见范围）；①读工作台角色卡锚点+她自己的当前基底锁人、不 OOC、贴人设/轨迹/postPreference；②searchCandidates 查高过率说法（样本>=3 优先，pending 待测不下结论，生成/被拦记账词库）；③browseResources/listResources 挑姿势服装、assemblePrompt（mode=character-card、ownCharacterId 注入锚点基底，pose/costume 槽带 externalKey/resourceId）并记录引用清单；④身材厘米数字+罩杯字母双写不缩水，数值以工作台锚点为准，身材数字不入伴侣空间任何字段/回写；⑤放大自查手脚关节透视/脸发锁人/身材量感，收档缩水判不合格；⑥不合格换说法单变量重试最多额外 3 次，仍失败/硬拦截如实回写 error 不冒充；⑦近 5 条动态（私信近 5 条她发出的消息）文案查重去模板化、撞了重写；⑧回写 shootingEvidence，anchorLocked 如实填。
+共用拼装 `shootingInstruction(...)`（入参 displayName/characterId/channel=post|dm|photo/jobId/intent/postPreference/轨迹摘要/selfie 开关/photoLewdness 发图淫乱度/chatLewdness 聊天淫乱度/回写 action 与必传参数）供 triggerProactive、requestphoto、spawnDmReply 三派发点共用。指令九项：⓪双档定尺度（拍照读 photoLewdness 定衣服姿势表情主动行为尺度、资源与词库选型同按发图档；语气文案读 chatLewdness；五档清纯日常0/轻微性感25/媚惑勾人50默认/淫乱放荡75/极限淫乱100含自慰露出类行为拍摄；旧单值 lewdness 同值迁移双档；高档未被拦不收档、低档不超档，只定尺度不改频率可见范围）；①读工作台角色卡锚点+她自己的当前基底锁人、不 OOC、贴人设/轨迹/postPreference；②searchCandidates 查高过率说法（样本>=3 优先，pending 待测不下结论，生成/被拦记账词库）；③资源真选强校验：真调 browseResources/listResources 挑姿势服装、真调 assemblePrompt（mode=character-card、ownCharacterId 注入锚点基底，pose/costume 槽带 externalKey/resourceId），记 resourceRefs 与 resourceSelection{browsed,assembled,pose,costume,matchesImage}，两槽真选且与 resourceRefs 对应、出图核对所选姿势服装确实体现才 matchesImage=true，占位（空/null/"..."/placeholder/待选/未选/TBD 或未真调两工具）不算齐全；④身材厘米数字+罩杯字母双写不缩水，数值以工作台锚点为准，身材数字不入伴侣空间任何字段/回写；⑤放大自查手脚关节透视/脸发锁人/身材量感/所选资源对图，收档缩水或资源对不上判不合格；⑥被拦换说法重试、发图尺度逐档降 100→75→50→25→0 退档保发（起始档以下依次退、0 档继续换说法，成功即按退档发送、文案仍按聊天档，degradeSteps 顺序记退到的档，全部额外重试上限 30 次，30 次全失败才回写 error 不冒充原档）；⑦近 5 条动态（私信近 5 条她发出的消息）文案查重去模板化、撞了重写；⑧回写 shootingEvidence，anchorLocked 如实填。
 
 | action | 拍照增量契约 |
 |---|---|
@@ -105,8 +105,8 @@ accounts（账号/资料/状态/开关/亲密好友；本人单个我的定妆�
 | recordproactiveresult | dm 新增可选 mediaId+shootingEvidence 落消息（不传 mediaId 仍 null、纯文字兼容）；post 接受 shootingEvidence 存 job.payload 作回执凭据，须与 createpost 同一份 |
 | requestproactivenow / runproactivecheck | post 接 shootingInstruction(channel=post) 后 relayimage→createpost(initiation=character)；dm 带图（selfie 允许时）同走全流程 relayimage/registermedia(purpose=dm) 回写，纯文字不强行带图 |
 
-shootingEvidence 白名单结构（sanitizeShootingEvidence：先 stripForbidden+MEDIA_FORBIDDEN_KEYS，再白名单重建，未知键丢弃、字符串截断、retries 夹 0-3、resourceRefs<=8）：
+shootingEvidence 白名单结构（sanitizeShootingEvidence：先 stripForbidden+MEDIA_FORBIDDEN_KEYS，再白名单重建，未知键丢弃、字符串截断、retries 夹 0-30、degradeSteps 只收 0/25/50/75/100 递减档值最多4步、photoLewdness/chatLewdness 夹 0-100、resourceRefs<=8、resourceSelection 白名单重建且占位清洗为不齐全）：
 ```json
-{"anchorLocked":true,"anchorRef":{"characterId":3,"masterVersion":12,"baseWorkId":60},"resourceRefs":[{"kind":"pose","externalKey":"...","resourceId":null,"title":"..."},{"kind":"costume","externalKey":"...","resourceId":123,"title":"..."}],"selfCheck":{"handsFeetOk":true,"perspectiveOk":true,"identityOk":true,"bodyVolumeOk":true,"note":"一句话自查结论"},"retries":1,"captionDedup":{"checkedAgainst":5,"similarToPostId":null,"rewritten":true},"verified":true}
+{"anchorLocked":true,"anchorRef":{"characterId":3,"masterVersion":12,"baseWorkId":60},"photoLewdness":100,"chatLewdness":50,"degradeSteps":[75,50],"resourceRefs":[{"kind":"pose","externalKey":"pose-real-key","resourceId":null,"title":"真选姿势名"},{"kind":"costume","externalKey":"costume-real-key","resourceId":123,"title":"真选服装名"}],"resourceSelection":{"browsed":true,"assembled":true,"pose":{"externalKey":"pose-real-key","resourceId":null,"title":"真选姿势名"},"costume":{"externalKey":"costume-real-key","resourceId":123,"title":"真选服装名"},"matchesImage":true},"selfCheck":{"handsFeetOk":true,"perspectiveOk":true,"identityOk":true,"bodyVolumeOk":true,"note":"一句话自查结论"},"retries":2,"captionDedup":{"checkedAgainst":5,"similarToPostId":null,"rewritten":true},"verified":true}
 ```
-只存布尔/引用 id/计数/短注；anchorRef 只许 characterId/masterVersion/baseWorkId；身材数字/骨架/口令/路径/提示词原文一律剥离不入伴侣空间。verified 服务端判定不信任传入：anchorLocked=true 且 selfCheck 四项全 true 且 resourceRefs 非空且 captionDedup.checkedAgainst>=1 才 true。旧帖/旧消息缺字段不补造 verified。相关 action description 同步写明全流程派发、证据结构、verified 判定、未核验标记、身材数字不入伴侣空间；不新增不改名不删 action。
+只存布尔/引用 id/计数/短注；anchorRef 只许 characterId/masterVersion/baseWorkId；身材数字/骨架/口令/路径/提示词原文一律剥离不入伴侣空间。verified 服务端判定不信任传入：anchorLocked=true 且 selfCheck 四项全 true 且 resourceRefs 非空且 captionDedup.checkedAgainst>=1 且 resourceSelection 齐全（browsed/assembled 均 true、pose/costume 两槽真选并与 resourceRefs 对应、占位不算）且 matchesImage=true 才 true；缺失/占位/未对图 verified=false 并注明原因，退档保发本身不判未核验（degradeSteps 如实保留）。实际生效发图档=degradeSteps 末值或 photoLewdness。旧帖/旧消息缺字段不补造 verified。相关 action description 同步写明全流程派发、证据结构、verified 判定、未核验标记、身材数字不入伴侣空间；不新增不改名不删 action。

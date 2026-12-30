@@ -15,4 +15,4 @@
 4. 不卸载页面。保留当前角色、分段、滚动锚点、焦点、光标选区、输入法组合、评论与私信草稿及未保存表单。列表头插入按首个可见 ID 和像素偏移补偿，聊天贴底规则见 messages.md。
 
 ## 拍照中继与证据（2026-12-29，现行）
-requestphoto 真派发：落 job 后 spawn agent（expectsAction=recordphotoresult、dedupeKey=`photo/<jobId>`），指令为共用 shootingInstruction(channel=photo) 八项（锚点基底锁人、词库高过率、资源库引用组装、身材厘米+罩杯双写、放大自查、重试<=3、近5条文案查重、证据回写），不再只落待办；spawn 失败 job 标 failed 如实返回。主动 post/dm 带图同走 shootingInstruction，relayimage 后 createpost/recordproactiveresult 带同一份 shootingEvidence。证据白名单清洗、verified 服务端判定、自发带图无证据标未核验；身材数字只在工作台/提示词，绝不经中继写入伴侣空间任何字段（同步白名单与证据清洗双剥离）。
+requestphoto 真派发：落 job 后 spawn agent（expectsAction=recordphotoresult、dedupeKey=`photo/<jobId>`），指令为共用 shootingInstruction(channel=photo) 九项（第0项双档拍照读 photoLewdness/文案读 chatLewdness、锚点基底锁人、词库高过率、资源真选 browseResources+assemblePrompt 且 resourceSelection 齐全 matchesImage 占位不算、身材厘米+罩杯双写、放大自查、被拦换说法逐档降尺度100→75→50→25→0退档保发 degradeSteps 记录 retries<=30、近5条文案查重、证据回写），不再只落待办；spawn 失败 job 标 failed 如实返回。主动 post/dm 带图同走 shootingInstruction，relayimage 后 createpost/recordproactiveresult 带同一份 shootingEvidence。证据白名单清洗、verified 服务端判定、自发带图无证据标未核验；身材数字只在工作台/提示词，绝不经中继写入伴侣空间任何字段（同步白名单与证据清洗双剥离）。

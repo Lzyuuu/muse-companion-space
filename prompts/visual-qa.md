@@ -56,8 +56,9 @@
 - [ ] 刷动态时插入新帖、翻聊天历史时来信、编辑简介或评论时跨页数据变化，核对滚动锚点、草稿、输入法、焦点和选区不丢。
 
 ## 伴侣拍照原则验收（2026-12-29，现行）
-- [ ] 派发文本八项逐项核：锚点+基底、searchCandidates 高过率、browseResources/assemblePrompt 记录引用、厘米+罩杯双写、放大自查、收档判不合格重试<=3、近5条文案查重、shootingEvidence 回写
-- [ ] 证据清洗：带身材/骨架/路径/提示词键传入 createpost，读回全部不存在，verified 按服务端规则判定；自发无证据 verified=false+unverifiedReason 且界面显「未核验」
+- [ ] 双滑杆：photoLewdness/chatLewdness 各五档独立保存回显；旧 lewdness 单值迁移双档同值、缺失双双50、已分调不被覆盖；拍照只读发图档、语气文案只读聊天档（高图低聊/低图高聊各测一例不串档）
+- [ ] 派发文本九项逐项核：第0项双档、锚点+基底、searchCandidates 高过率、真调 browseResources+assemblePrompt 且 resourceSelection 两槽真选、厘米+罩杯双写、放大自查含资源对图、被拦换说法逐档降100→75→50→25→0退档保发（degradeSteps 顺序记录、retries<=30、退档成功照发且文案仍聊天档）、近5条文案查重、shootingEvidence 回写
+- [ ] 证据清洗：带身材/骨架/路径/提示词键传入 createpost，读回全部不存在，verified 按服务端规则判定（resourceSelection 缺失/占位/matchesImage 非 true 一律 verified=false，占位不算真选；齐全+matchesImage 才 true）；自发无证据 verified=false+unverifiedReason 且界面显「未核验」
 - [ ] eventSnapshot：无 eventId 角色动态读回非 null 非全空；旧帖抽查 caption/imageRef/visibility/eventSnapshot 不变、无证据旧帖不补造
 - [ ] requestphoto 真派发 spawn+recordphotoresult 回写，selfie 关闭拒绝；dm 纯文字无 mediaId 照常；本人代发无证据照常成功
 - [ ] 文案查重：近5条雷同被标记 similarToPostId（Jaccard>=0.6）只标记不拒绝；身材数字在伴侣空间任何字段查不到

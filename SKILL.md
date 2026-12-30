@@ -46,8 +46,9 @@
 - 全空间共用 getstate 七切片轮询（账号、动态、轨迹、私信、回忆、设置、通知）。只失效变更切片，无变化不重渲染。用 memo 和稳定引用复用未变组件，保留滚动位置、焦点、选区及输入草稿。按 [ACTIONS.md](ACTIONS.md) 和 [prompts/sync.md](prompts/sync.md) 实现，按 [验收清单](prompts/visual-qa.md) 检查。
 
 ## 伴侣拍照原则验收（2026-12-29，现行）
-- [ ] shootingInstruction 八项齐全且三派发点共用：锚点基底锁人/词库高过率/资源库引用组装/身材双写不缩水/放大自查/重试<=3/近5条文案查重/证据回写；post、dm 带图、photo 三渠道指令逐项可核
-- [ ] shootingEvidence 白名单清洗：身材数字/骨架/口令/路径/提示词原文传入后读回全部不存在；verified 服务端判定（anchorLocked+selfCheck 四项+resourceRefs 非空+checkedAgainst>=1），传入 verified 不作数
+- [ ] 双淫乱度滑杆：photoLewdness 发图档/chatLewdness 聊天档独立五档，旧 lewdness 同值迁移双档（缺失双双50、幂等不覆盖分调值）；拍照读发图档、语气文案读聊天档不串档
+- [ ] shootingInstruction 九项齐全且三派发点共用：第0项双档/锚点基底锁人/词库高过率/资源真选强校验（真调 browseResources+assemblePrompt）/身材双写不缩水/放大自查/被拦换说法逐档降100→75→50→25→0退档保发（degradeSteps 记录、retries<=30）/近5条文案查重/证据回写；post、dm 带图、photo 三渠道指令逐项可核
+- [ ] shootingEvidence 白名单清洗：身材数字/骨架/口令/路径/提示词原文传入后读回全部不存在；verified 服务端判定（anchorLocked+selfCheck 四项+resourceRefs 非空+checkedAgainst>=1+resourceSelection 齐全且 matchesImage=true，占位不算真选），传入 verified 不作数
 - [ ] 未核验标记：角色自发带图无证据读回 verified=false+unverifiedReason、界面显「未核验」；旧帖不补造；本人代发/manual 无证据存 null
 - [ ] eventSnapshot 非空：无 eventId 发角色动态读回非 null 非全空；有事件 snapshot 时事件原值优先、当前值补缺；历史帖不回填
 - [ ] 文案查重：派发事前近 5 条查重重写，服务端 bigram Jaccard>=0.6 标记 similarToPostId 只标记不拒绝
